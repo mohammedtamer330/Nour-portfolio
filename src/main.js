@@ -220,46 +220,46 @@ rows.forEach((r) => {
   r.addEventListener('click', () => pickSkill(r));
 });
 $('#proof-open').onclick = () => open(picked);
-const floats = [...document.querySelectorAll('.float')];
-floats.forEach((f) => { f.onclick = () => open(byN(f.dataset.n)); });
-
-/* the four reels beside him take turns changing to the next project */
-const queues = [[6, 0, 12, 18], [9, 2, 15, 21], [11, 4, 16, 22], [13, 8, 19, 24]];
-const onScreen = new Set();
-function showFloat(f, n) {
-  const v = f.querySelector('video');
-  f.dataset.n = n;
-  f.setAttribute('aria-label', `Watch ${byN(n).title}`);
-  v.poster = `/media/poster/${n}.webp`;
-  v.src = `/media/loop/${n}.mp4`;
-  if (onScreen.has(v) && !reduced) v.play().catch(() => {});
+/* tools and strengths circle him: they loop below his face, larger when nearer */
+const stage = $('#stage'), orbit = [...stage.querySelectorAll('.orbit li')], orbitBtn = $('#orbit-toggle');
+let box = { w: 0, h: 0, r: 0 }, angle = 0.6, orbitPaused = reduced, heroSeen = true;
+const reveal = { k: reduced ? 1 : 0 };
+function place() {
+  orbit.forEach((li, i) => {
+    const a = angle + (i / orbit.length) * Math.PI * 2;
+    const c = Math.cos(a), d = Math.sin(a);
+    gsap.set(li, {
+      x: box.w / 2 + box.r * c * reveal.k, y: box.h * (0.66 + 0.11 * d - 0.04 * c),
+      xPercent: -50, yPercent: -50, scale: (0.72 + 0.14 * (d + 1)) * reveal.k,
+      rotate: li.classList.contains('logo') ? Math.sin(a * 2) * 10 : c * -4,
+      zIndex: d > 0 ? 3 : 2,
+    });
+  });
 }
-floats.forEach((f, i) => f.setAttribute('aria-label', `Watch ${byN(queues[i][0]).title}`));
-const reelsBtn = $('#reels-toggle');
-let reelsPaused = false, turn = 0;
-const order = [0, 3, 2, 1], step = [0, 0, 0, 0];
-reelsBtn.hidden = reduced;
-reelsBtn.onclick = () => {
-  reelsPaused = !reelsPaused;
-  reelsBtn.textContent = reelsPaused ? 'Play reels' : 'Pause reels';
-  floats.forEach((f) => { const v = f.querySelector('video'); if (reelsPaused) v.pause(); else v.play().catch(() => {}); });
+function measure() {
+  const widest = Math.max(...orbit.map((li) => li.offsetWidth));
+  box = { w: stage.clientWidth, h: stage.clientHeight, r: Math.max(60, stage.clientWidth / 2 - widest / 2 - 6) };
+  place();
+}
+new ResizeObserver(measure).observe(stage);
+new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; }).observe(stage);
+orbitBtn.hidden = reduced;
+orbitBtn.onclick = () => {
+  orbitPaused = !orbitPaused;
+  orbitBtn.textContent = orbitPaused ? 'Play motion' : 'Pause motion';
 };
 if (!reduced) {
-  setInterval(() => {
-    const i = order[turn % 4], f = floats[i];
-    turn += 1;
-    if (reelsPaused || document.hidden || $('#player').open || !onScreen.has(f.querySelector('video')) || f.matches(':hover, :focus-visible')) return;
-    step[i] = (step[i] + 1) % queues[i].length;
-    showFloat(f, queues[i][step[i]]);
-    gsap.fromTo(f.querySelector('video'), { clipPath: 'inset(100% 0 0 0)', scale: 1.25 }, { clipPath: 'inset(0% 0 0 0)', scale: 1, duration: 0.7, ease: 'expo.out' });
-  }, 1600);
+  gsap.ticker.add((t, dt) => {
+    if (!heroSeen) return;
+    if (!orbitPaused) angle += dt * 0.00042;
+    place();
+  });
 }
 
 /* small loops only run while they are on screen */
-const loops = [proof, ...document.querySelectorAll('.float video')];
+const loops = [proof];
 const loopIO = new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting) onScreen.add(e.target); else onScreen.delete(e.target);
-  if (e.isIntersecting && !reduced && !(reelsPaused && e.target !== proof)) e.target.play().catch(() => {});
+  if (e.isIntersecting && !reduced) e.target.play().catch(() => {});
   else e.target.pause();
 }));
 loops.forEach((v) => loopIO.observe(v));
@@ -267,37 +267,21 @@ loops.forEach((v) => loopIO.observe(v));
 /* motion: the hero builds in layers, then answers the pointer and the scroll */
 if (!reduced) {
   document.fonts.ready.then(() => {
-    const back = SplitText.create('#name .back', { type: 'chars', aria: 'none' });
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from(back.chars, { yPercent: 90, opacity: 0, duration: 1.1, stagger: 0.05 })
-      .from('.me', { yPercent: 18, opacity: 0, duration: 1.2 }, 0.15)
-      .from('#name .front', { clipPath: 'inset(0 100% 0 0)', x: -80, duration: 1 }, 0.55)
-      .from('.float', { scale: 0.5, opacity: 0, duration: 0.9, stagger: 0.15 }, 0.6)
-      .from('.say > *', { y: 30, opacity: 0, duration: 0.8, stagger: 0.08 }, 0.6);
+    const name = SplitText.create('#name > span', { type: 'chars', mask: 'chars', aria: 'none' });
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .from(name.chars, { yPercent: 105, duration: 1, stagger: 0.04 })
+      .from('.me', { yPercent: 14, opacity: 0, duration: 1.1 }, 0.1)
+      .to(reveal, { k: 1, duration: 1.4, ease: 'back.out(1.4)' }, 0.5)
+      .from('.say > *', { y: 24, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.45);
 
     const c = SplitText.create('#contact-h', { type: 'words,lines', mask: 'lines' });
     gsap.from(c.words, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: '#contact', start: 'top 70%' } });
   });
 
-  // depth: the name behind travels further than the person in front of it
-  const out = () => ({ trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true });
-  gsap.to('#name .back', { y: () => innerHeight * 0.32, ease: 'none', scrollTrigger: out() });
-  gsap.to('.f1', { y: -220, rotate: -14, ease: 'none', scrollTrigger: out() });
-  gsap.to('.f2', { y: -340, rotate: 16, ease: 'none', scrollTrigger: out() });
   if (canHover) {
-    const move = (sel, k) => {
-      const x = gsap.quickTo(sel, 'xPercent', { duration: 0.8, ease: 'power3' });
-      return (v) => x(v * k);
-    };
-    const layers = [move('#name .back', -2.4), move('.me', 2), move('#name .front', 5)];
-    addEventListener('pointermove', (e) => {
-      if (scrollY < innerHeight) layers.forEach((f) => f(e.clientX / innerWidth - 0.5));
-    }, { passive: true });
+    const lean = gsap.quickTo('.me', 'x', { duration: 0.9, ease: 'power3' });
+    addEventListener('pointermove', (e) => { if (scrollY < innerHeight) lean((e.clientX / innerWidth - 0.5) * 22); }, { passive: true });
   }
+  gsap.to('#name', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.from('#big li', { x: -60, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '#big', start: 'top 75%' } });
-  gsap.from('.lead-block li', { opacity: 0.15, stagger: 0.35, ease: 'none', scrollTrigger: { trigger: '.lead-block ol', start: 'top 90%', end: 'top 45%', scrub: true } });
-  gsap.fromTo('.reel-frame', { clipPath: 'inset(12% 22% 12% 22% round 6px)' }, {
-    clipPath: 'inset(0% 0% 0% 0% round 6px)', ease: 'none',
-    scrollTrigger: { trigger: '.reel-frame', start: 'top 92%', end: 'top 18%', scrub: true },
-  });
 }

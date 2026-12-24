@@ -25,20 +25,25 @@
 
 <main>
   <section class="hero" id="home" aria-labelledby="name">
-    <h1 id="name" aria-label="Nourelden Naser"><span class="back" aria-hidden="true">Nourelden</span><span class="front" aria-hidden="true">Naser</span></h1>
-    <img class="me" src="/media/cut.webp" width="927" height="1569" alt="Nourelden Naser" fetchpriority="high">
-    <button class="float f1" type="button" data-n="6" aria-label="Watch Gym website launch"><video muted loop playsinline preload="metadata" poster="/media/poster/6.webp" src="/media/loop/6.mp4" width="320" height="569"></video></button>
-    <button class="float f2" type="button" data-n="9" aria-label="Watch Cut-out collage"><video muted loop playsinline preload="metadata" poster="/media/poster/9.webp" src="/media/loop/9.mp4" width="320" height="569"></video></button>
-    <button class="float f3" type="button" data-n="11" aria-label="Watch another project"><video muted loop playsinline preload="metadata" poster="/media/poster/11.webp" src="/media/loop/11.mp4" width="320" height="569"></video></button>
-    <button class="float f4" type="button" data-n="13" aria-label="Watch another project"><video muted loop playsinline preload="metadata" poster="/media/poster/13.webp" src="/media/loop/13.mp4" width="320" height="569"></video></button>
+    <h1 id="name" aria-label="Nourelden Naser"><span class="n1" aria-hidden="true">Nourelden</span><span class="n2" aria-hidden="true">Naser</span></h1>
+    <div class="stage" id="stage">
+      <img class="me" src="/media/cut.webp" width="927" height="1569" alt="Nourelden Naser" fetchpriority="high">
+      <ul class="orbit" aria-label="Tools and strengths">
+        <li class="logo"><img src="/media/tools/pr.svg" width="96" height="96" alt="Adobe Premiere Pro"></li>
+        <li class="tag">Motion graphics</li>
+        <li class="logo"><img src="/media/tools/ae.svg" width="96" height="96" alt="Adobe After Effects"></li>
+        <li class="tag">Colour grading</li>
+        <li class="tag">Art direction</li>
+      </ul>
+    </div>
     <div class="say">
       <h2>From raw footage to the final export</h2>
       <p>Senior video editor and head of post-production at Sawaqly, Suez.</p>
       <div class="actions">
         <a class="btn solid" href="#showreel">Watch the showreel</a>
         <a class="btn" href="#contact">Hire me</a>
-        <button class="reels-toggle" id="reels-toggle" type="button">Pause reels</button>
       </div>
+      <button class="orbit-toggle" id="orbit-toggle" type="button">Pause motion</button>
     </div>
   </section>
 
@@ -57,16 +62,8 @@
       </figure>
     </div>
 
-    <div class="lead-block">
-      <h3>I also run the whole post-production floor</h3>
-      <p>I assign the projects, review every cut and keep the quality the same from one editor to the next.</p>
-      <ol aria-label="Post-production workflow">
-        <li>Receive the footage</li><li>Edit</li><li>Review</li><li>Deliver</li>
-      </ol>
-    </div>
-
     <div class="all">
-      <div class="tools"><h3>Daily tools</h3><p><b>Pr</b><span>Adobe Premiere Pro</span></p><p><b>Ae</b><span>Adobe After Effects</span></p></div>
+      <div class="tools"><h3>Daily tools</h3><p><img src="/media/tools/pr.svg" width="64" height="64" alt=""><span>Adobe Premiere Pro</span></p><p><img src="/media/tools/ae.svg" width="64" height="64" alt=""><span>Adobe After Effects</span></p></div>
       <div><h3>Creative</h3><ul><li>Idea generation</li><li>Storyboard creation</li><li>Content development</li><li>Creative problem-solving</li></ul></div>
       <div><h3>Production</h3><ul><li>Videography</li><li>Equipment setup</li><li>Lighting</li><li>Footage organisation</li></ul></div>
       <div><h3>Team and clients</h3><ul><li>Project management</li><li>Team collaboration</li><li>Stakeholder engagement</li><li>Market research</li></ul></div>
@@ -106,6 +103,14 @@
   <section class="path" id="experience" aria-labelledby="path-h">
     <h2 id="path-h">Where I've worked</h2>
     <p class="intro">I started by shooting and editing for campaigns and events, then led editing teams at agencies. So I think about the storyboard and the lighting, not only the timeline.</p>
+    <div class="lead-block">
+      <h3>I also run the whole post-production floor</h3>
+      <p>I assign the projects, review every cut and keep the quality the same from one editor to the next.</p>
+      <ol aria-label="Post-production workflow">
+        <li>Receive the footage</li><li>Edit</li><li>Review</li><li>Deliver</li>
+      </ol>
+    </div>
+
     <ol>
       <li><h3>Sawaqly</h3><p>Senior video editor and head of post-production</p><span>Now</span></li>
       <li><h3>Orderly Marketing Agency</h3><p>Senior video editor</p><span>Jul 2025 to Mar 2026</span></li>
