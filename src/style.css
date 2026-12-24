@@ -196,3 +196,18 @@ footer .credit{flex-basis:100%;text-align:center;border-top:1px solid #2b5055;pa
   .big strong{font-size:12vw}
   .top .mark{display:none}
 }
+.float{width:clamp(90px,10vw,180px)}
+.f1{left:18vw;top:35%}.f2{right:16vw;top:44%}
+.f3{left:3vw;top:42%;rotate:5deg}.f4{right:3vw;top:37%;rotate:-5deg}
+.reels-toggle{background:none;border:0;color:inherit;font:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;padding:0 6px}
+.reels-toggle[hidden]{display:none}
+@media (max-width:820px){
+  .float{width:70px;top:calc(72px + 29vw)}
+  .f1{left:8px}.f2{right:8px}.f3{left:16px;top:calc(72px + 29vw + 136px)}.f4{right:16px;top:calc(72px + 29vw + 136px)}
+}
+@media (min-width:821px){
+  .float{width:clamp(80px,min(10vw,17svh),170px)}
+  .f1,.f2,.f3,.f4{top:auto}
+  .f1{left:17vw;bottom:345px}.f3{left:3vw;bottom:335px}
+  .f2{right:16vw;bottom:max(240px,27%)}.f4{right:3vw;bottom:max(270px,33%)}
+}

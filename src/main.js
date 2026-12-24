@@ -220,12 +220,46 @@ rows.forEach((r) => {
   r.addEventListener('click', () => pickSkill(r));
 });
 $('#proof-open').onclick = () => open(picked);
-document.querySelectorAll('.float').forEach((f) => { f.onclick = () => open(byN(f.dataset.n)); });
+const floats = [...document.querySelectorAll('.float')];
+floats.forEach((f) => { f.onclick = () => open(byN(f.dataset.n)); });
+
+/* the four reels beside him take turns changing to the next project */
+const queues = [[6, 0, 12, 18], [9, 2, 15, 21], [11, 4, 16, 22], [13, 8, 19, 24]];
+const onScreen = new Set();
+function showFloat(f, n) {
+  const v = f.querySelector('video');
+  f.dataset.n = n;
+  f.setAttribute('aria-label', `Watch ${byN(n).title}`);
+  v.poster = `/media/poster/${n}.webp`;
+  v.src = `/media/loop/${n}.mp4`;
+  if (onScreen.has(v) && !reduced) v.play().catch(() => {});
+}
+floats.forEach((f, i) => f.setAttribute('aria-label', `Watch ${byN(queues[i][0]).title}`));
+const reelsBtn = $('#reels-toggle');
+let reelsPaused = false, turn = 0;
+const order = [0, 3, 2, 1], step = [0, 0, 0, 0];
+reelsBtn.hidden = reduced;
+reelsBtn.onclick = () => {
+  reelsPaused = !reelsPaused;
+  reelsBtn.textContent = reelsPaused ? 'Play reels' : 'Pause reels';
+  floats.forEach((f) => { const v = f.querySelector('video'); if (reelsPaused) v.pause(); else v.play().catch(() => {}); });
+};
+if (!reduced) {
+  setInterval(() => {
+    const i = order[turn % 4], f = floats[i];
+    turn += 1;
+    if (reelsPaused || document.hidden || $('#player').open || !onScreen.has(f.querySelector('video')) || f.matches(':hover, :focus-visible')) return;
+    step[i] = (step[i] + 1) % queues[i].length;
+    showFloat(f, queues[i][step[i]]);
+    gsap.fromTo(f.querySelector('video'), { clipPath: 'inset(100% 0 0 0)', scale: 1.25 }, { clipPath: 'inset(0% 0 0 0)', scale: 1, duration: 0.7, ease: 'expo.out' });
+  }, 1600);
+}
 
 /* small loops only run while they are on screen */
 const loops = [proof, ...document.querySelectorAll('.float video')];
 const loopIO = new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting && !reduced) e.target.play().catch(() => {});
+  if (e.isIntersecting) onScreen.add(e.target); else onScreen.delete(e.target);
+  if (e.isIntersecting && !reduced && !(reelsPaused && e.target !== proof)) e.target.play().catch(() => {});
   else e.target.pause();
 }));
 loops.forEach((v) => loopIO.observe(v));
