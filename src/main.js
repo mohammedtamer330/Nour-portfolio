@@ -9,7 +9,11 @@ import { videos } from './data.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 const $ = (s) => document.querySelector(s);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const osReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let optedIn = false;
+try { optedIn = localStorage.getItem('motion') === 'on'; } catch {}
+const reduced = osReduced && !optedIn;
+document.documentElement.classList.toggle('still', reduced);
 const canHover = matchMedia('(hover: hover)').matches;
 const time = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -41,7 +45,7 @@ grid.innerHTML = videos.map((v, i) => {
   const vertical = v.h > v.w;
   return `<li class="item" data-cat="${v.cat}" ${vertical ? '' : 'data-wide'} style="--ar:${vertical ? 0.5625 : 1.7778}">
     <button type="button" data-i="${i}">
-      <span class="shot"><img src="/media/poster/${v.n}.webp" alt="" loading="lazy" width="${v.w}" height="${v.h}"><i>${time(v.dur)}</i></span>
+      <span class="shot" style="--bg:url(/media/poster/${v.n}.webp)"><img src="/media/poster/${v.n}.webp" alt="" loading="lazy" width="${v.w}" height="${v.h}"><i>${time(v.dur)}</i></span>
       <strong>${v.title}</strong><small>${v.note}</small>
     </button></li>`;
 }).join('');
@@ -77,6 +81,12 @@ $('#filters').addEventListener('click', (e) => {
   if (!reduced) gsap.fromTo([...grid.children].filter((li) => !li.hidden), { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.04 });
 });
 layout();
+
+/* each frame holds a shimmering placeholder until its still arrives */
+grid.querySelectorAll('.shot img').forEach((img) => {
+  const ok = () => img.parentElement.classList.add('ok');
+  if (img.complete && img.naturalWidth) ok(); else img.addEventListener('load', ok, { once: true });
+});
 
 /* moving previews: hover on desktop, centred item on touch */
 function preview(btn, on) {
@@ -283,5 +293,27 @@ if (!reduced) {
     addEventListener('pointermove', (e) => { if (scrollY < innerHeight) lean((e.clientX / innerWidth - 0.5) * 22); }, { passive: true });
   }
   gsap.to('#name', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  // headings rise word by word, cards and lists arrive in turn
+  document.fonts.ready.then(() => {
+    document.querySelectorAll('main section:not(.hero):not(.contact) h2').forEach((h) => {
+      const t = SplitText.create(h, { type: 'words', mask: 'words' });
+      gsap.from(t.words, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: h, start: 'top 88%' } });
+    });
+    ScrollTrigger.refresh();
+  });
+  const arrive = (sel, vars) => {
+    gsap.set(sel, { opacity: 0, ...vars });
+    ScrollTrigger.batch(sel, { start: 'top 92%', once: true, onEnter: (els) => gsap.to(els, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.8, ease: 'expo.out', stagger: 0.1, overwrite: true }) });
+  };
+  arrive('.item', { y: 90, scale: 0.9 });
+  arrive('.all > div', { y: 50 });
+  arrive('.path ol > li', { x: -60 });
   gsap.from('#big li', { x: -60, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '#big', start: 'top 75%' } });
+}
+
+/* visitors whose system turns motion off can still choose to see it */
+if (reduced) {
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'motion-on', textContent: 'Turn on animations' });
+  b.onclick = () => { try { localStorage.setItem('motion', 'on'); } catch {} location.reload(); };
+  document.body.append(b);
 }

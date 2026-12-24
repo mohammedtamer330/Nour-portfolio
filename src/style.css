@@ -107,7 +107,7 @@ dialog.wide .p-stage{width:100%;aspect-ratio:16/9;max-height:68dvh}
   .p-info{align-self:start;width:100%}
 }
 @media (max-width:420px){.mark{font-size:1rem}.top nav{gap:14px;font-size:.95rem}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.still *{transition:none!important;scroll-behavior:auto!important}
 
 footer .credit{flex-basis:100%;text-align:center;border-top:1px solid #2b5055;padding-top:18px;margin-top:6px;color:var(--paper)}
 .chip{position:fixed;left:0;top:0;z-index:2;pointer-events:none;background:var(--amber);color:var(--petrol);padding:8px 14px;border-radius:4px;line-height:1.2;white-space:nowrap;opacity:0;scale:.85;transition:opacity .2s,scale .2s}
@@ -193,3 +193,16 @@ footer .credit{flex-basis:100%;text-align:center;border-top:1px solid #2b5055;pa
 }
 .path .lead-block li{display:block;border-top:4px solid var(--petrol);padding:12px 0 0}
 .path .lead-block h3{font-size:clamp(2.2rem,5vw,4.8rem)}
+
+.ring{overflow:hidden}
+.ring canvas{display:block;width:100%;height:100%}
+.grid{max-width:1160px}
+.shot{aspect-ratio:9/16;border:1px solid #2b5055;border-radius:10px;transition:transform .35s,border-color .35s}
+.shot:not(.ok)::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,#15363a 30%,#22494f 50%,#15363a 70%) 0 0/250% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-250% 0}}
+.still .shot::before{animation:none}
+.item[data-wide] .shot.ok::before{content:'';position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(18px) brightness(.55)}
+.item[data-wide] .shot img,.item[data-wide] .shot video{object-fit:contain}
+.shot::after{content:'';position:absolute;left:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M13 10l12 7-12 7z' fill='%230d2326'/%3E%3C/svg%3E") center/cover;pointer-events:none}
+.item button:hover .shot{transform:translateY(-8px);border-color:var(--amber)}
+.motion-on{position:fixed;left:16px;bottom:16px;z-index:20;background:var(--paper);color:var(--petrol);font-weight:700;padding:0 18px;min-height:44px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
