@@ -21,8 +21,17 @@ if (!reduced) {
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
-const onScroll = () => $('.top').classList.toggle('scrolled', scrollY > innerHeight * 0.6);
+let lastY = scrollY;
+const top_ = $('.top');
+const onScroll = () => {
+  const y = scrollY;
+  top_.classList.toggle('scrolled', y > 40);
+  if (Math.abs(y - lastY) < 6) return;
+  top_.classList.toggle('away', y > lastY && y > innerHeight * 0.5);
+  lastY = y;
+};
 addEventListener('scroll', onScroll, { passive: true });
+top_.addEventListener('focusin', () => top_.classList.remove('away'));
 onScroll();
 
 /* grid */
@@ -38,6 +47,22 @@ grid.innerHTML = videos.map((v, i) => {
 }).join('');
 
 let list = videos;
+let showAll = false, filter = 'all';
+const FIRST = 8;
+const more = $('#more');
+function layout() {
+  list = videos.filter((v) => filter === 'all' || v.cat === filter);
+  const shown = showAll ? list : list.slice(0, FIRST);
+  [...grid.children].forEach((li, i) => { li.hidden = !shown.includes(videos[i]); });
+  more.hidden = list.length <= FIRST;
+  more.textContent = showAll ? 'Show fewer' : `Show all ${list.length} projects`;
+  ScrollTrigger.refresh();
+}
+more.onclick = () => {
+  showAll = !showAll;
+  layout();
+  if (!showAll) $('.index').scrollIntoView();
+};
 $('#filters').innerHTML = cats.map(([k, label]) => {
   const n = k === 'all' ? videos.length : videos.filter((v) => v.cat === k).length;
   return `<button type="button" data-cat="${k}" aria-pressed="${k === 'all'}">${label}<sup>${n}</sup></button>`;
@@ -45,13 +70,13 @@ $('#filters').innerHTML = cats.map(([k, label]) => {
 $('#filters').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const cat = b.dataset.cat;
+  filter = b.dataset.cat;
+  showAll = false;
   [...$('#filters').children].forEach((c) => c.setAttribute('aria-pressed', c === b));
-  list = videos.filter((v) => cat === 'all' || v.cat === cat);
-  [...grid.children].forEach((li) => { li.hidden = cat !== 'all' && li.dataset.cat !== cat; });
-  if (!reduced) gsap.fromTo([...grid.children].filter((li) => !li.hidden).slice(0, 10), { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.03 });
-  ScrollTrigger.refresh();
+  layout();
+  if (!reduced) gsap.fromTo([...grid.children].filter((li) => !li.hidden), { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.04 });
 });
+layout();
 
 /* moving previews: hover on desktop, centred item on touch */
 function preview(btn, on) {
@@ -115,7 +140,7 @@ dlg.addEventListener('close', () => {
   video.removeAttribute('src');
   video.load();
   lenis?.start();
-  ring?.hold(scrollY > innerHeight);
+  ring?.hold(false);
 });
 $('#p-close').onclick = () => dlg.close();
 $('#p-prev').onclick = () => show(current - 1);
@@ -133,7 +158,7 @@ function onHover(item, e) {
   if (!item) return;
   chip.querySelector('b').textContent = item.title;
   const x = Math.min(e.clientX + 18, innerWidth - chip.offsetWidth - 20);
-  gsap.to(chip, { x, y: e.clientY + scrollY + 18, duration: 0.25, ease: 'power3.out', overwrite: true });
+  gsap.to(chip, { x, y: e.clientY + 18, duration: 0.25, ease: 'power3.out', overwrite: true });
 }
 $('#spinPrev').onclick = () => ring?.nudge(1);
 $('#spinNext').onclick = () => ring?.nudge(-1);
@@ -173,50 +198,72 @@ new IntersectionObserver(([e]) => {
   else reel.pause();
 }, { threshold: 0.35 }).observe(reel);
 
-/* letters lift, thin out and turn amber as the pointer passes */
-function liveName(chars) {
-  const set = chars.map((c) => {
-    const s = { w: 800 };
-    return {
-      c,
-      y: gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' }),
-      w: gsap.quickTo(s, 'w', { duration: 0.45, ease: 'power3', onUpdate: () => { c.style.fontWeight = Math.round(s.w); } }),
-    };
-  });
-  addEventListener('pointermove', (e) => {
-    if (scrollY > innerHeight) return;
-    set.forEach(({ c, y, w }) => {
-      const r = c.parentElement.getBoundingClientRect();
-      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-      const k = Math.max(0, 1 - d / (r.height * 1.3));
-      y(-k * r.height * 0.14);
-      w(800 - k * 520);
-      c.style.color = k > 0.45 ? 'var(--amber)' : '';
-    });
-  }, { passive: true });
+/* skills: each one is proved by a real project */
+const proof = $('#proof'), rows = [...document.querySelectorAll('#big button')];
+const byN = (n) => videos.find((v) => v.n === Number(n));
+let picked = byN(2);
+function pickSkill(btn) {
+  if (btn.classList.contains('on')) return;
+  rows.forEach((r) => r.classList.toggle('on', r === btn));
+  picked = byN(btn.dataset.n);
+  $('#proof-t').textContent = picked.title;
+  proof.poster = `/media/poster/${picked.n}.webp`;
+  proof.src = `/media/loop/${picked.n}.mp4`;
+  if (!reduced) {
+    proof.play().catch(() => {});
+    gsap.fromTo(proof, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.6, ease: 'expo.out' });
+  }
 }
+rows.forEach((r) => {
+  r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pickSkill(r); });
+  r.addEventListener('focus', () => pickSkill(r));
+  r.addEventListener('click', () => pickSkill(r));
+});
+$('#proof-open').onclick = () => open(picked);
+document.querySelectorAll('.float').forEach((f) => { f.onclick = () => open(byN(f.dataset.n)); });
 
-/* motion: one title entrance, the showreel opening up, the contact line */
+/* small loops only run while they are on screen */
+const loops = [proof, ...document.querySelectorAll('.float video')];
+const loopIO = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting && !reduced) e.target.play().catch(() => {});
+  else e.target.pause();
+}));
+loops.forEach((v) => loopIO.observe(v));
+
+/* motion: the hero builds in layers, then answers the pointer and the scroll */
 if (!reduced) {
   document.fonts.ready.then(() => {
-    const name = SplitText.create('#name span', { type: 'chars', mask: 'chars' });
-    gsap.from(name.chars, {
-      yPercent: 115, rotate: 12, duration: 1.2, ease: 'expo.out', stagger: 0.045,
-      onComplete: () => { gsap.set(name.masks, { overflow: 'visible' }); if (canHover) liveName(name.chars); },
-    });
-    // the two halves of the name part as you scroll into the work
-    const out = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-    gsap.to('#name > span:first-child', { x: '-9vw', ease: 'none', scrollTrigger: { ...out } });
-    gsap.to('#name > span:last-child', { x: '9vw', ease: 'none', scrollTrigger: { ...out } });
+    const back = SplitText.create('#name .back', { type: 'chars', aria: 'none' });
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.from(back.chars, { yPercent: 90, opacity: 0, duration: 1.1, stagger: 0.05 })
+      .from('.me', { yPercent: 18, opacity: 0, duration: 1.2 }, 0.15)
+      .from('#name .front', { clipPath: 'inset(0 100% 0 0)', x: -80, duration: 1 }, 0.55)
+      .from('.float', { scale: 0.5, opacity: 0, duration: 0.9, stagger: 0.15 }, 0.6)
+      .from('.say > *', { y: 30, opacity: 0, duration: 0.8, stagger: 0.08 }, 0.6);
+
     const c = SplitText.create('#contact-h', { type: 'words,lines', mask: 'lines' });
     gsap.from(c.words, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: '#contact', start: 'top 70%' } });
   });
+
+  // depth: the name behind travels further than the person in front of it
+  const out = () => ({ trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true });
+  gsap.to('#name .back', { y: () => innerHeight * 0.32, ease: 'none', scrollTrigger: out() });
+  gsap.to('.f1', { y: -220, rotate: -14, ease: 'none', scrollTrigger: out() });
+  gsap.to('.f2', { y: -340, rotate: 16, ease: 'none', scrollTrigger: out() });
+  if (canHover) {
+    const move = (sel, k) => {
+      const x = gsap.quickTo(sel, 'xPercent', { duration: 0.8, ease: 'power3' });
+      return (v) => x(v * k);
+    };
+    const layers = [move('#name .back', -2.4), move('.me', 2), move('#name .front', 5)];
+    addEventListener('pointermove', (e) => {
+      if (scrollY < innerHeight) layers.forEach((f) => f(e.clientX / innerWidth - 0.5));
+    }, { passive: true });
+  }
+  gsap.from('#big li', { x: -60, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '#big', start: 'top 75%' } });
+  gsap.from('.lead-block li', { opacity: 0.15, stagger: 0.35, ease: 'none', scrollTrigger: { trigger: '.lead-block ol', start: 'top 90%', end: 'top 45%', scrub: true } });
   gsap.fromTo('.reel-frame', { clipPath: 'inset(12% 22% 12% 22% round 6px)' }, {
     clipPath: 'inset(0% 0% 0% 0% round 6px)', ease: 'none',
     scrollTrigger: { trigger: '.reel-frame', start: 'top 92%', end: 'top 18%', scrub: true },
-  });
-  gsap.fromTo('.portrait img', { yPercent: -5, scale: 1.12 }, {
-    yPercent: 5, scale: 1.12, ease: 'none',
-    scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true },
   });
 }

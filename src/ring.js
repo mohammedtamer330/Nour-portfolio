@@ -105,7 +105,7 @@ export function createRing(host, items, { reduced, onOpen, onHover }) {
   }
 
   let lastAngle = 0, spinTween;
-  let paused = reduced, visible = true, velocity = 0, dragging = false, lastX = 0, moved = 0, hover = null;
+  let held = false, paused = reduced, visible = true, velocity = 0, dragging = false, lastX = 0, moved = 0, hover = null;
   const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
   const intro = { y: reduced ? 0 : -1.7, z: reduced ? 0 : 7 };
   if (!reduced) gsap.to(intro, { y: 0, z: 0, duration: 2.2, ease: 'expo.out' });
@@ -117,9 +117,9 @@ export function createRing(host, items, { reduced, onOpen, onHover }) {
     camera.aspect = w / h;
     const narrow = camera.aspect < 0.8;
     // keep a front reel at a steady share of the screen
-    const visibleH = H / (narrow ? 0.31 : 0.52);
+    const visibleH = H / (narrow ? 0.6 : 0.74);
     baseZ = R + visibleH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    lookY = visibleH * (narrow ? 0.045 : 0.1);
+    lookY = -visibleH * 0.05;
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(host);
@@ -168,12 +168,12 @@ export function createRing(host, items, { reduced, onOpen, onHover }) {
     prev = now;
     const ds = scrollY - lastScroll;
     lastScroll = scrollY;
-    if (!visible || document.hidden) return;
+    if (!visible || held || document.hidden) return;
     if (!dragging) {
       velocity *= Math.pow(0.04, dt);
       group.rotation.y += velocity + (paused ? 0 : dt * 0.07) + (reduced ? 0 : ds * 0.0012);
     }
-    const p = reduced ? 0 : Math.min(scrollY / host.clientHeight, 1);
+    const p = 0;
     look.x += (aim.x - look.x) * 0.06;
     look.y += (aim.y - look.y) * 0.06;
     camera.position.set(look.x * 2.6, 0.9 + intro.y - look.y * 1.6 + p * 2.4, baseZ + intro.z - p * 2.2);
@@ -215,6 +215,6 @@ export function createRing(host, items, { reduced, onOpen, onHover }) {
       paused = v;
       players.forEach((p) => { if (p.mesh) v ? p.v.pause() : p.v.play().catch(() => {}); });
     },
-    hold(v) { visible = !v; if (v) players.forEach(release); },
+    hold(v) { held = v; if (v) players.forEach(release); },
   };
 }

@@ -16,65 +16,93 @@
 <header class="top">
   <a class="mark" href="#home">Nourelden Naser</a>
   <nav aria-label="Main">
+    <a href="#skills">Skills</a>
     <a href="#work">Work</a>
-    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
 
 <main>
   <section class="hero" id="home" aria-labelledby="name">
-    <div class="ring" id="ring" aria-hidden="true"></div>
-    <h1 id="name"><span>Nourelden</span> <span>Naser</span></h1>
-    <div class="chip" id="chip" aria-hidden="true"><b></b><span>Click to watch</span></div>
-    <div class="hero-foot">
-      <p>Video editor and head of post-production at Sawaqly, Suez.</p>
+    <h1 id="name" aria-label="Nourelden Naser"><span class="back" aria-hidden="true">Nourelden</span><span class="front" aria-hidden="true">Naser</span></h1>
+    <img class="me" src="/media/cut.webp" width="927" height="1569" alt="Nourelden Naser" fetchpriority="high">
+    <button class="float f1" type="button" data-n="6" aria-label="Watch Gym website launch"><video muted loop playsinline preload="metadata" poster="/media/poster/6.webp" src="/media/loop/6.mp4" width="320" height="569"></video></button>
+    <button class="float f2" type="button" data-n="9" aria-label="Watch Cut-out collage"><video muted loop playsinline preload="metadata" poster="/media/poster/9.webp" src="/media/loop/9.mp4" width="320" height="569"></video></button>
+    <div class="say">
+      <h2>From raw footage to the final export</h2>
+      <p>Senior video editor and head of post-production at Sawaqly, Suez.</p>
       <div class="actions">
         <a class="btn solid" href="#showreel">Watch the showreel</a>
-        <button class="btn arrow" id="spinPrev" type="button" aria-label="Previous reel">&#8249;</button>
-        <button class="btn arrow" id="spinNext" type="button" aria-label="Next reel">&#8250;</button>
-        <button class="btn" id="motionToggle" type="button" aria-pressed="false">Pause the ring</button>
+        <a class="btn" href="#contact">Hire me</a>
       </div>
-      <p class="hint" id="hint">Drag to spin. Click a reel to watch it.</p>
+    </div>
+  </section>
+
+  <section class="skills" id="skills" aria-labelledby="skills-h">
+    <h2 id="skills-h">What I do best</h2>
+    <div class="best">
+      <ul class="big" id="big">
+        <li><button type="button" data-n="2" class="on"><strong>Video editing</strong><span>Pacing, story and sound that keep a viewer to the last second.</span></button></li>
+        <li><button type="button" data-n="9"><strong>Motion graphics</strong><span>Kinetic Arabic type, collage and 2D animation in After Effects.</span></button></li>
+        <li><button type="button" data-n="11"><strong>Colour grading</strong><span>A consistent look across a whole series, from studio to gym floor.</span></button></li>
+        <li><button type="button" data-n="13"><strong>Art direction</strong><span>Storyboard, framing and on-screen style decided before the edit starts.</span></button></li>
+      </ul>
+      <figure class="proof">
+        <video id="proof" muted loop playsinline preload="none" poster="/media/poster/2.webp" src="/media/loop/2.mp4" width="320" height="569"></video>
+        <figcaption><span id="proof-t">Why a business needs accountants</span><button class="btn small solid" type="button" id="proof-open">Watch it</button></figcaption>
+      </figure>
+    </div>
+
+    <div class="lead-block">
+      <h3>I also run the whole post-production floor</h3>
+      <p>I assign the projects, review every cut and keep the quality the same from one editor to the next.</p>
+      <ol aria-label="Post-production workflow">
+        <li>Receive the footage</li><li>Edit</li><li>Review</li><li>Deliver</li>
+      </ol>
+    </div>
+
+    <div class="all">
+      <div class="tools"><h3>Daily tools</h3><p><b>Pr</b><span>Adobe Premiere Pro</span></p><p><b>Ae</b><span>Adobe After Effects</span></p></div>
+      <div><h3>Creative</h3><ul><li>Idea generation</li><li>Storyboard creation</li><li>Content development</li><li>Creative problem-solving</li></ul></div>
+      <div><h3>Production</h3><ul><li>Videography</li><li>Equipment setup</li><li>Lighting</li><li>Footage organisation</li></ul></div>
+      <div><h3>Team and clients</h3><ul><li>Project management</li><li>Team collaboration</li><li>Stakeholder engagement</li><li>Market research</li></ul></div>
     </div>
   </section>
 
   <section class="reel" id="showreel" aria-labelledby="reel-h">
-    <div class="reel-frame">
-      <video id="reelVideo" muted loop playsinline preload="none" poster="/media/showreel.webp" width="1280" height="720" src="/media/showreel.mp4" aria-label="Showreel, a silent montage of the work"></video>
-      <button class="btn small" id="reelToggle" type="button">Pause</button>
-    </div>
     <div class="reel-cap">
       <h2 id="reel-h">Showreel</h2>
       <p>Cuts from the projects below, without sound. Open any project to hear it.</p>
     </div>
+    <div class="reel-frame">
+      <video id="reelVideo" muted loop playsinline preload="none" poster="/media/showreel.webp" width="1280" height="720" src="/media/showreel.mp4" aria-label="Showreel, a silent montage of the work"></video>
+      <button class="btn small" id="reelToggle" type="button">Pause</button>
+    </div>
   </section>
 
   <section class="work" id="work" aria-labelledby="work-h">
-    <div class="work-head">
+    <div class="ring-head">
       <h2 id="work-h">The work</h2>
+      <p id="hint">Drag to spin. Click a reel to watch it.</p>
+      <div class="actions">
+        <button class="btn arrow" id="spinPrev" type="button" aria-label="Previous reel">&#8249;</button>
+        <button class="btn arrow" id="spinNext" type="button" aria-label="Next reel">&#8250;</button>
+        <button class="btn" id="motionToggle" type="button" aria-pressed="false">Pause the ring</button>
+      </div>
+    </div>
+    <div class="ring" id="ring" aria-hidden="true"></div>
+    <div class="index">
       <div class="filters" role="group" aria-label="Filter projects" id="filters"></div>
-    </div>
-    <ul class="grid" id="grid"></ul>
-    <noscript><p>Turn on JavaScript to see the projects.</p></noscript>
-  </section>
-
-  <section class="about" id="about" aria-labelledby="about-h">
-    <figure class="portrait"><img src="/media/nour.webp" width="1100" height="1250" alt="Nourelden standing by the sea in front of red mountains" loading="lazy"></figure>
-    <div class="about-text">
-      <h2 id="about-h">From raw footage to the final export</h2>
-      <p class="lead">I lead post-production at Sawaqly. I assign the projects, review the editors' cuts, and still edit: pacing, motion graphics, colour and the Arabic type on screen.</p>
-      <p>Before that I was senior editor at Orderly, ran media at Aura, and shot as well as edited for campaigns and events. So I think about the storyboard and the lighting, not only the timeline.</p>
-      <dl class="skills">
-        <div><dt>Tools</dt><dd>Adobe Premiere Pro, Adobe After Effects</dd></div>
-        <div><dt>Craft</dt><dd>Video editing, motion graphics, colour grading, art direction, storyboards</dd></div>
-        <div><dt>Production</dt><dd>Videography, equipment setup, content development, team leadership, client feedback</dd></div>
-      </dl>
+      <ul class="grid" id="grid"></ul>
+      <button class="btn more" id="more" type="button"></button>
+      <noscript><p>Turn on JavaScript to see the projects.</p></noscript>
     </div>
   </section>
 
-  <section class="path" aria-labelledby="path-h">
+  <section class="path" id="experience" aria-labelledby="path-h">
     <h2 id="path-h">Where I've worked</h2>
+    <p class="intro">I started by shooting and editing for campaigns and events, then led editing teams at agencies. So I think about the storyboard and the lighting, not only the timeline.</p>
     <ol>
       <li><h3>Sawaqly</h3><p>Senior video editor and head of post-production</p><span>Now</span></li>
       <li><h3>Orderly Marketing Agency</h3><p>Senior video editor</p><span>Jul 2025 to Mar 2026</span></li>
@@ -97,6 +125,7 @@
 </main>
 <footer><p>Nourelden Naser, Suez, Egypt</p><a href="#home">Back to top</a><p class="credit">Built by Mohammed Tamer</p></footer>
 
+<div class="chip" id="chip" aria-hidden="true"><b></b><span>Click to watch</span></div>
 <dialog id="player" aria-labelledby="p-title">
   <div class="p-wrap">
     <div class="p-stage">
