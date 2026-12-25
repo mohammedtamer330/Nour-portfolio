@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { media } from './media.js';
 
 // A cylinder of vertical reels. The front-most ones play, the rest hold a still.
-export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
+export function createRing(host, items, { reduced, onOpen, onHover, onFront, onTurn }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // textures pass through untouched
@@ -14,7 +14,11 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
   const group = new THREE.Group();
   scene.add(group);
 
-  const N = items.length;
+  // a wide, short stage gets the list twice, so the ring is big enough to reach both edges
+  const n = items.length;
+  const copies = host.clientWidth / Math.max(host.clientHeight, 1) > 2.4 ? 2 : 1;
+  const list = Array.from({ length: copies }, () => items).flat();
+  const N = list.length;
   const W = 1.6, H = W * 16 / 9, GAP = 0.14;
   const R = (N * (W + GAP)) / (Math.PI * 2);
   const step = (Math.PI * 2) / N;
@@ -40,7 +44,7 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
       if(mirror>.5) alpha=(1.-smoothstep(0.,.55,vUv.y))*.3*near;
       gl_FragColor=vec4(c,alpha); }`;
 
-  const meshes = items.map((item, i) => {
+  const meshes = list.map((item, i) => {
     const geo = new THREE.PlaneGeometry(W, H, 24, 8);
     const p = geo.attributes.position;
     for (let k = 0; k < p.count; k++) {
@@ -58,7 +62,7 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
     });
     const mesh = new THREE.Mesh(geo, material(0));
     const under = new THREE.Mesh(geo, material(1));
-    loader.load(media(`/media/poster/${item.n}.webp`), (t) => {
+    loader.load(media(item.poster ?? `/media/poster/${item.n}.webp`), (t) => {
       mesh.userData.still = t;
       if (!mesh.userData.playing) map.value = t;
     });
@@ -89,9 +93,9 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
     const front = [...meshes]
       .sort((a, b) => Math.cos(b.userData.angle + group.rotation.y) - Math.cos(a.userData.angle + group.rotation.y))
       .slice(0, players.length);
-    onFront?.(front[0].userData.item);
-    players.forEach((p) => { if (p.mesh && !front.includes(p.mesh)) release(p); });
+        players.forEach((p) => { if (p.mesh && !front.includes(p.mesh)) release(p); });
     front.forEach((m) => {
+      if (m.userData.item.n == null) return; // a still card, no video
       if (players.some((p) => p.mesh === m)) return;
       const p = players.find((q) => !q.mesh);
       if (!p) return;
@@ -106,8 +110,8 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
     });
   }
 
-  let lastAngle = 0, spinTween;
-  let held = false, paused = reduced, visible = true, velocity = 0, dragging = false, lastX = 0, moved = 0, hover = null;
+  let lastAngle = 0, spinTween, shown;
+  let grabbed = false, held = false, paused = reduced, visible = true, velocity = 0, dragging = false, lastX = 0, moved = 0, hover = null;
   const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
   const intro = { y: reduced ? 0 : -1.7, z: reduced ? 0 : 7 };
   if (!reduced) gsap.to(intro, { y: 0, z: 0, duration: 2.2, ease: 'expo.out' });
@@ -119,7 +123,7 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
     camera.aspect = w / h;
     const narrow = camera.aspect < 0.8;
     // keep a front reel at a steady share of the screen
-    const visibleH = H / (narrow ? 0.6 : 0.74);
+    const visibleH = H / (narrow ? 0.74 : 0.84);
     baseZ = R + visibleH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     lookY = -visibleH * 0.05;
     camera.updateProjectionMatrix();
@@ -164,7 +168,9 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
     aim.y = e.clientY / innerHeight - 0.5;
   }, { passive: true });
 
+  // his photo greets the visitor for a moment before the ring starts drifting
   let lastScroll = scrollY, prev = performance.now(), frame = 0;
+  const born = prev;
   function tick(now) {
     const dt = Math.min((now - prev) / 1000, 0.05);
     prev = now;
@@ -173,7 +179,7 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
     if (!visible || held || document.hidden) return;
     if (!dragging) {
       velocity *= Math.pow(0.04, dt);
-      group.rotation.y += velocity + (paused ? 0 : dt * 0.07) + (reduced ? 0 : ds * 0.0012);
+      group.rotation.y += velocity - (paused || grabbed || now - born < 3500 ? 0 : dt * 0.07) - (reduced ? 0 : ds * 0.0012);
     }
     const p = 0;
     look.x += (aim.x - look.x) * 0.06;
@@ -194,6 +200,11 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
       m.userData.under.scale.set(s, -s, s);
       m.userData.under.position.y = -H - 0.08 - dy;
     });
+    // which card faces the viewer, as a position along the strip
+    const pos = (((-group.rotation.y / step) % n) + n) % n;
+    onTurn?.(pos);
+    const facing = items[Math.round(pos) % n];
+    if (facing !== shown) { shown = facing; onFront?.(facing); }
     if (frame++ % 12 === 0) assign();
     renderer.render(scene, camera);
   }
@@ -207,6 +218,14 @@ export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
   }).observe(host);
 
   return {
+    grab(on) { grabbed = on; if (on) { spinTween?.kill(); velocity = 0; } },
+    seek(pos) {
+      spinTween?.kill();
+      velocity = 0;
+      // take the short way round to the asked position
+      const want = -pos * step, turn = n * step;
+      group.rotation.y += ((((want - group.rotation.y) % turn) + turn * 1.5) % turn) - turn / 2;
+    },
     nudge(dir) {
       spinTween?.kill();
       velocity = 0;

@@ -9,7 +9,7 @@
 <meta property="og:description" content="Reels, brand promos and motion graphics edited in Suez, Egypt.">
 <meta property="og:image" content="https://nour-portfolio-three.vercel.app/media/og.jpg">
 <meta name="theme-color" content="#0d2326">
-<link rel="preload" as="image" href="/media/hero/poster.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/media/me.webp" fetchpriority="high">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -26,38 +26,28 @@
 
 <main>
   <section class="hero" id="home" aria-labelledby="name">
-    <div class="intro">
-      <h1 id="name" aria-label="Nourelden Naser"><span aria-hidden="true">Nourelden</span><span aria-hidden="true">Naser</span></h1>
+    <h1 id="name" aria-label="Nourelden Naser"><span aria-hidden="true">Nourelden</span> <span aria-hidden="true">Naser</span></h1>
+    <div class="ring" id="ring" aria-hidden="true"></div>
+    <div class="scrubber">
+      <p class="facing"><b id="facing-t">Nourelden Naser</b> <span id="facing-n">Video editor in Suez</span></p>
+      <div class="transport">
+        <button class="btn arrow" id="spinPrev" type="button" aria-label="Previous reel">&#8249;</button>
+        <button class="btn" id="motionToggle" type="button">Pause</button>
+        <button class="btn arrow" id="spinNext" type="button" aria-label="Next reel">&#8250;</button>
+      </div>
+      <div class="strip" id="strip">
+        <ol id="thumbs" aria-hidden="true"></ol>
+        <i class="playhead" id="playhead" aria-hidden="true"></i>
+        <input type="range" id="scrub" min="0" max="1" step="0.02" value="0.5" aria-label="Spin the ring of reels">
+      </div>
+      <button class="btn solid" type="button" id="watch">About me</button>
+    </div>
+    <div class="say">
       <h2>From raw footage to the final export</h2>
       <p>Senior video editor and head of post-production at Sawaqly, Suez.</p>
       <div class="actions">
         <a class="btn solid" href="#showreel">Watch the showreel</a>
         <a class="btn" href="#contact">Hire me</a>
-      </div>
-    </div>
-    <div class="monitor">
-      <video id="cut" muted loop playsinline preload="auto" poster="/media/hero/poster.webp" src="/media/hero/cut.mp4" width="540" height="960" aria-label="A silent 18 second edit: Nourelden, then cuts from seven projects"></video>
-    </div>
-    <div class="deck">
-      <div class="transport">
-        <button class="btn small solid" type="button" id="cut-play">Play</button>
-        <output id="tc" aria-label="Timecode">00:00:00:00</output>
-        <span class="now" id="cut-title">Nourelden Naser</span>
-        <button class="btn small" type="button" id="cut-open" hidden><span>Open<span class="long"> this project</span></span></button>
-      </div>
-      <div class="tracks">
-        <div class="heads" aria-hidden="true">
-          <span class="h-ruler"></span>
-          <span class="h-titles"><img src="/media/tools/ae.svg" width="22" height="22" alt="">Titles</span>
-          <span class="h-video"><img src="/media/tools/pr.svg" width="22" height="22" alt="">Footage</span>
-        </div>
-        <div class="lanes" id="lanes">
-          <div class="ruler" id="ruler" aria-hidden="true"></div>
-          <ol class="v2" id="v2" aria-hidden="true"></ol>
-          <ol class="v1" id="v1" aria-hidden="true"></ol>
-          <i class="playhead" id="playhead" aria-hidden="true"></i>
-          <input type="range" id="scrub" min="0" max="18" step="0.04" value="0" aria-label="Scrub through the opening edit">
-        </div>
       </div>
     </div>
   </section>
@@ -97,17 +87,10 @@
   </section>
 
   <section class="work" id="work" aria-labelledby="work-h">
-    <div class="ring-head">
+    <div class="work-head">
       <h2 id="work-h">The work</h2>
-      <p id="hint">Drag to spin. Click a reel to watch it.</p>
-      <div class="actions">
-        <button class="btn arrow" id="spinPrev" type="button" aria-label="Previous reel">&#8249;</button>
-        <button class="btn arrow" id="spinNext" type="button" aria-label="Next reel">&#8250;</button>
-        <button class="btn" id="motionToggle" type="button" aria-pressed="false">Pause the ring</button>
-      </div>
+      <p>Open any project to watch it with sound.</p>
     </div>
-    <div class="ring" id="ring" aria-hidden="true"></div>
-    <p class="facing" id="facing" aria-hidden="true"><b></b><span></span></p>
     <div class="index">
       <div class="sorting">
         <div class="filters" role="group" aria-label="Filter projects" id="filters"></div>
@@ -184,7 +167,7 @@
   <div class="p-wrap">
     <div class="p-stage">
       <video id="p-video" controls playsinline></video>
-      <iframe id="p-frame" title="Google Drive player" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
+      <iframe id="p-frame" title="Google Drive player" hidden></iframe>
       <p class="p-status" id="p-status" role="status"></p>
     </div>
     <div class="p-info">

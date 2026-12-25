@@ -12,6 +12,9 @@ Using GitHub instead: push this folder to a repository, then "Add New Project" o
     npm install
     npm run dev
 
+Do not double-click `index.html`: it is source code and shows up broken without the step above.
+To look at the site without installing anything, open `nourelden-review.html` in Chrome, Edge or Safari.
+
 ## New videos from Google Drive
 Upload a video to the public Drive folder and it appears on the site within about five minutes,
 first in the list and marked "New". Nothing to redeploy.
@@ -28,8 +31,7 @@ first in the list and marked "New". Nothing to redeploy.
 - Text, contact details, experience: `index.html`
 - Project titles, clients, categories, order: `src/data.js` (`n` is the file number in `public/media`)
 - Colours: the first lines of `src/style.css`
-- Opening edit: `public/media/hero/cut.mp4`, with the cut list at the top of `src/main.js`
-  (lengths are in frames at 25 per second and must match the video)
+- Opening ring: your photo is `public/media/me.webp` (9:16); the reels are the vertical videos in `src/data.js`
 - Showreel: replace `public/media/showreel.mp4` with your own export (16:9, keep the name)
 
 ## Good to know

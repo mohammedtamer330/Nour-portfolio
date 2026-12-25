@@ -40,59 +40,7 @@ addEventListener('scroll', onScroll, { passive: true });
 top_.addEventListener('focusin', () => top_.classList.remove('away'));
 onScroll();
 
-/* ---------- opening edit ---------- */
-const FPS = 25;
 const byN = (n) => videos.find((v) => v.n === n);
-// same order and lengths (in frames) as public/media/hero/cut.mp4
-const cuts = [[null, 70], [6, 55], [0, 60], [9, 45], [2, 65], [1, 55], [13, 40], [16, 60]].map(([n, frames]) => {
-  const v = n === null ? null : byN(n);
-  return { v, frames, label: v ? v.client : 'Nourelden', title: v ? `${v.title}, ${v.client}` : 'Nourelden Naser' };
-});
-let sum = 0;
-cuts.forEach((c) => { c.from = sum / FPS; sum += c.frames; c.to = sum / FPS; });
-const total = sum / FPS;
-
-$('#v2').innerHTML = cuts.map((c) => `<li style="flex-grow:${c.frames}">${c.label}</li>`).join('');
-$('#v1').innerHTML = cuts.map((c, i) => `<li style="flex-grow:${c.frames};background-image:url('${media(`/media/hero/t${i}.jpg`)}')"></li>`).join('');
-$('#ruler').innerHTML = [0, 3, 6, 9, 12, 15].map((s) => `<span style="left:${(s / total) * 100}%">${time(s)}</span>`).join('');
-
-const cut = $('#cut'), scrub = $('#scrub'), playhead = $('#playhead'), tc = $('#tc');
-const playBtn = $('#cut-play'), cutTitle = $('#cut-title'), cutOpen = $('#cut-open');
-const two = (n) => String(n).padStart(2, '0');
-let wanted = !reduced, heroOn = true, scrubbing = false, active = -1, shownAt = -1;
-function paint(t) {
-  if (t === shownAt) return;
-  shownAt = t;
-  const f = Math.round(t * FPS);
-  tc.textContent = `00:00:${two(Math.floor(f / FPS))}:${two(f % FPS)}`;
-  playhead.style.left = `${(t / total) * 100}%`;
-  if (!scrubbing) scrub.value = t;
-  let i = cuts.findIndex((c) => t < c.to - 0.001);
-  if (i < 0) i = cuts.length - 1;
-  if (i === active) return;
-  active = i;
-  [...$('#v1').children, ...$('#v2').children].forEach((li, k) => li.classList.toggle('on', k % cuts.length === i));
-  cutTitle.textContent = cuts[i].title;
-  cutOpen.hidden = !cuts[i].v;
-  scrub.setAttribute('aria-valuetext', `${t.toFixed(1)} seconds, ${cuts[i].title}`);
-}
-const playCut = () => cut.play().catch(() => {});
-cut.addEventListener('play', () => { playBtn.textContent = 'Pause'; });
-cut.addEventListener('pause', () => { playBtn.textContent = 'Play'; });
-playBtn.onclick = () => { wanted = cut.paused; wanted ? playCut() : cut.pause(); };
-function seek(t) { cut.currentTime = Math.min(t, total - 0.04); paint(Number(t)); }
-scrub.addEventListener('pointerdown', () => { scrubbing = true; cut.pause(); });
-const release = () => { if (!scrubbing) return; scrubbing = false; if (wanted) playCut(); };
-addEventListener('pointerup', release);
-addEventListener('pointercancel', release);
-scrub.addEventListener('input', () => seek(Number(scrub.value)));
-cutOpen.onclick = () => { const c = cuts[active]; if (c?.v) open(c.v); };
-gsap.ticker.add(() => { if (heroOn && !scrubbing && !cut.paused) paint(cut.currentTime); });
-new IntersectionObserver(([e]) => {
-  heroOn = e.isIntersecting;
-  if (heroOn && wanted && !dlg.open) playCut(); else cut.pause();
-}, { threshold: 0.2 }).observe($('.hero'));
-paint(0);
 
 /* ---------- grid ---------- */
 const cats = [['all', 'Everything'], ['courses', 'Courses'], ['brands', 'Brands'], ['motion', 'Motion graphics']];
@@ -221,6 +169,7 @@ function show(i) {
     video.pause();
     video.removeAttribute('src');
     status.textContent = '';
+    frame.allow = 'autoplay; fullscreen';
     frame.src = `https://drive.google.com/file/d/${v.drive}/preview`;
   } else {
     frame.removeAttribute('src');
@@ -235,7 +184,9 @@ video.addEventListener('loadeddata', () => { status.textContent = ''; });
 video.addEventListener('waiting', () => { status.textContent = 'Loading video'; });
 video.addEventListener('playing', () => { status.textContent = ''; });
 video.addEventListener('error', () => {
-  if (video.getAttribute('src')) status.textContent = 'This video did not load. Use the original link to watch it on Drive.';
+  if (video.getAttribute('src')) status.textContent = window.__media
+    ? 'This preview cannot stream full videos. Open the file in your browser to watch them.'
+    : 'This video did not load. Use the original link to watch it on Drive.';
 });
 function open(item, from = all) {
   set = from.includes(item) ? from : all;
@@ -243,7 +194,6 @@ function open(item, from = all) {
   dlg.focus();
   lenis?.stop();
   ring?.hold(true);
-  cut.pause();
   $('#reelVideo').pause();
   show(set.indexOf(item));
 }
@@ -255,7 +205,6 @@ dlg.addEventListener('close', () => {
   setHash(location.pathname + location.search);
   lenis?.start();
   ring?.hold(false);
-  if (heroOn && wanted) playCut();
 });
 $('#p-close').onclick = () => dlg.close();
 $('#p-prev').onclick = () => show(current - 1);
@@ -284,43 +233,101 @@ const openFromHash = () => {
   if (item) open(item);
 };
 
-/* ---------- ring ---------- */
-const chip = $('#chip'), facing = $('#facing');
+/* ---------- the opening: a ring of reels, and a timeline that spins it ---------- */
+const me = { n: null, poster: '/media/me.webp', title: 'Nourelden Naser', note: 'Video editor in Suez' };
+const ringItems = [me, ...videos.filter((v) => v.h > v.w)];
+const N = ringItems.length;
+const chip = $('#chip'), scrub = $('#scrub'), playhead = $('#playhead'), watch = $('#watch');
+const thumbs = $('#thumbs'), host = $('#ring'), toggle = $('#motionToggle');
+thumbs.innerHTML = ringItems.map((v) => `<li style="background-image:url('${media(v.poster ?? `/media/poster/${v.n}.webp`)}')"></li>`).join('');
+scrub.max = N;
+const openCard = (v) => {
+  if (v.n != null) return open(v);
+  if (lenis) lenis.scrollTo('#skills'); else $('#skills').scrollIntoView();
+};
 function onHover(item, e) {
   chip.classList.toggle('on', !!item);
   if (!item) return;
   chip.querySelector('b').textContent = item.title;
+  chip.querySelector('span').textContent = item.n == null ? 'Click to read more' : 'Click to watch';
   const x = Math.min(e.clientX + 18, innerWidth - chip.offsetWidth - 20);
   gsap.to(chip, { x, y: e.clientY + 18, duration: 0.25, ease: 'power3.out', overwrite: true });
 }
-let front;
+let front = me, scrubbing = false, lastPos = -1;
 function onFront(item) {
-  if (item === front) return;
   front = item;
-  facing.querySelector('b').textContent = item.title;
-  facing.querySelector('span').textContent = item.note;
+  $('#facing-t').textContent = item.title;
+  $('#facing-n').textContent = item.note;
+  watch.textContent = item.n == null ? 'About me' : 'Watch this';
+  [...thumbs.children].forEach((li, i) => li.classList.toggle('on', ringItems[i] === item));
+  scrub.setAttribute('aria-valuetext', `${item.title}, ${item.note}`);
 }
-if (!canHover) $('#hint').textContent = 'Swipe to spin. Tap a reel to watch it.';
+function onTurn(pos) {
+  if (Math.abs(pos - lastPos) < 0.002) return;
+  lastPos = pos;
+  const at = (pos + 0.5) % N;
+  playhead.style.left = `${(at / N) * 100}%`;
+  if (!scrubbing) scrub.value = at;
+}
+onFront(me);
+onTurn(0);
+if (!canHover) chip.hidden = true;
 $('#spinPrev').onclick = () => ring?.nudge(1);
 $('#spinNext').onclick = () => ring?.nudge(-1);
-const ringItems = videos.filter((v) => v.h > v.w);
-const host = $('#ring'), toggle = $('#motionToggle');
-import('./ring.js').then(({ createRing }) => {
-  ring = createRing(host, ringItems, { reduced, onOpen: (v) => open(v), onHover, onFront });
-  if (reduced) { toggle.textContent = 'Play the ring'; toggle.setAttribute('aria-pressed', 'true'); }
-}).catch(() => {
-  host.classList.add('ready');
-  host.innerHTML = `<div class="fallback">${ringItems.slice(0, 5).map((v) => `<img src="${posterOf(v)}" alt="">`).join('')}</div>`;
-  toggle.hidden = true;
-  $('#hint').hidden = true;
-});
+watch.onclick = () => openCard(front);
+scrub.addEventListener('input', () => ring?.seek(Number(scrub.value) - 0.5));
+scrub.addEventListener('pointerdown', () => { scrubbing = true; ring?.grab(true); });
+const release = () => { if (!scrubbing) return; scrubbing = false; ring?.grab(false); };
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
 let ringPaused = reduced;
+toggle.textContent = ringPaused ? 'Play' : 'Pause';
 toggle.onclick = () => {
   ringPaused = !ringPaused;
   ring?.setPaused(ringPaused);
-  toggle.textContent = ringPaused ? 'Play the ring' : 'Pause the ring';
-  toggle.setAttribute('aria-pressed', ringPaused);
+  toggle.textContent = ringPaused ? 'Play' : 'Pause';
 };
+// no WebGL: the same cards in a looping row you can swipe, spun by the same timeline
+function flatRing() {
+  host.classList.add('ready', 'flat');
+  host.removeAttribute('aria-hidden');
+  host.innerHTML = ringItems.map((v, i) => `<button type="button" data-i="${i}" aria-label="${v.title}"><img src="${media(v.poster ?? `/media/poster/${v.n}.webp`)}" alt="" draggable="false"></button>`).join('');
+  const cards = [...host.children];
+  let at = 0, downX = null, swiped = false;
+  const wrap = (i) => ((i % N) + N) % N;
+  const go = (pos) => {
+    at = wrap(Math.round(pos));
+    cards.forEach((c, i) => c.style.setProperty('--o', wrap(i - at + Math.floor(N / 2)) - Math.floor(N / 2)));
+    onFront(ringItems[at]);
+    onTurn(at);
+  };
+  host.addEventListener('pointerdown', (e) => { downX = e.clientX; swiped = false; });
+  host.addEventListener('pointerup', (e) => {
+    if (downX == null) return;
+    const dx = e.clientX - downX;
+    downX = null;
+    if (Math.abs(dx) > 30) { swiped = true; go(at - Math.sign(dx) * Math.max(1, Math.round(Math.abs(dx) / 160))); }
+  });
+  host.addEventListener('pointercancel', () => { downX = null; });
+  host.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b && !swiped) openCard(ringItems[b.dataset.i]);
+  });
+  host.addEventListener('focusin', (e) => {
+    const b = e.target.closest('button');
+    if (b?.matches(':focus-visible')) go(Number(b.dataset.i));
+  });
+  ring = { nudge: (d) => go(at - d), seek: go, grab() {}, hold() {}, setPaused() {} };
+  toggle.hidden = true;
+  lastPos = -1;
+  go(0);
+}
+// ask first, so a browser without WebGL gets the row without a console full of errors
+if (document.createElement('canvas').getContext('webgl2')) {
+  import('./ring.js').then(({ createRing }) => {
+    ring = createRing(host, ringItems, { reduced, onOpen: openCard, onHover, onFront, onTurn });
+  }).catch(flatRing);
+} else flatRing();
 
 /* ---------- showreel ---------- */
 const reel = $('#reelVideo'), reelBtn = $('#reelToggle');
@@ -415,12 +422,9 @@ if (!reduced) {
     // the opening assembles the way an edit does: clips drop into the tracks, then the name lands
     const name = SplitText.create('#name > span', { type: 'chars', mask: 'chars', aria: 'none' });
     gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .from('.monitor', { clipPath: 'inset(50% 0 50% 0)', duration: 0.9 })
-      .from(name.chars, { yPercent: 105, duration: 0.9, stagger: 0.035 }, 0.1)
-      .from('.v1 li', { y: -36, opacity: 0, duration: 0.5, stagger: 0.07, clearProps: 'transform,opacity' }, 0.35)
-      .from('.v2 li', { y: 22, opacity: 0, duration: 0.5, stagger: 0.07, clearProps: 'transform,opacity' }, 0.5)
-      .from('.playhead', { scaleY: 0, transformOrigin: 'top', duration: 0.5 }, 0.9)
-      .from('.intro h2, .intro p, .intro .actions', { y: 20, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.4);
+      .from(name.chars, { yPercent: 105, duration: 1, stagger: 0.035 }, 0.1)
+      .from('#thumbs li', { y: 40, opacity: 0, duration: 0.5, stagger: 0.03, clearProps: 'transform,opacity' }, 0.5)
+      .from('.say > *', { y: 20, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.6);
 
     const c = SplitText.create('#contact-h', { type: 'words,lines', mask: 'lines' });
     gsap.from(c.words, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: '#contact', start: 'top 70%' } });
@@ -443,13 +447,12 @@ if (!reduced) {
   /* visitors whose system turns motion off can still choose to see it */
   const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn motion-on', textContent: 'Turn on animations' });
   b.onclick = () => { try { localStorage.setItem('motion', 'on'); } catch {} location.reload(); };
-  $('.intro .actions').append(b);
+  $('.say .actions').append(b);
 }
-if (!reduced && !location.hash) playCut();
-
 /* ---------- Google Drive: new uploads appear here on their own ---------- */
 async function sync() {
-  if (location.protocol === 'file:') return;
+  // the single-file preview has no server behind it
+  if (location.protocol === 'file:' || window.__media) return;
   try {
     const r = await fetch('/api/works');
     if (!r.ok) return;
