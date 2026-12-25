@@ -13,7 +13,7 @@ Using GitHub instead: push this folder to a repository, then "Add New Project" o
     npm run dev
 
 Do not double-click `index.html`: it is source code and shows up broken without the step above.
-To look at the site without installing anything, open `nourelden-review.html` in Chrome, Edge or Safari.
+To look at the site without installing anything, open the separate `nourelden-review.html` file in Chrome, Edge or Safari.
 
 ## New videos from Google Drive
 Upload a video to the public Drive folder and it appears on the site within about five minutes,
