@@ -12,18 +12,28 @@ Using GitHub instead: push this folder to a repository, then "Add New Project" o
     npm install
     npm run dev
 
+## New videos from Google Drive
+Upload a video to the public Drive folder and it appears on the site within about five minutes,
+first in the list and marked "New". Nothing to redeploy.
+
+- Name the file `Client - Title.mp4` to get a clean card and add it to the client filter.
+- Put it in a sub-folder called `Courses`, `Brands` or `Motion` to set its category.
+- New videos play in Drive's own player. Videos already built into the site are compressed copies.
+- The folder must stay shared as "Anyone with the link".
+- This reads Drive's public folder page. Google could change that page, so for a sturdier setup add a
+  Drive API key in Vercel: Settings, Environment Variables, `GOOGLE_API_KEY`, then redeploy.
+- To use another folder, set `DRIVE_FOLDER_ID` the same way.
+
 ## Change things
 - Text, contact details, experience: `index.html`
-- Project titles, categories, order: `src/data.js` (`n` is the file number in `public/media`)
+- Project titles, clients, categories, order: `src/data.js` (`n` is the file number in `public/media`)
 - Colours: the first lines of `src/style.css`
+- Opening edit: `public/media/hero/cut.mp4`, with the cut list at the top of `src/main.js`
+  (lengths are in frames at 25 per second and must match the video)
 - Showreel: replace `public/media/showreel.mp4` with your own export (16:9, keep the name)
-- New project: add `public/media/full/25.mp4`, `loop/25.mp4` (short, muted) and `poster/25.webp`,
-  then add an entry with `n: 25` to `src/data.js`
 
 ## Good to know
-- Videos on the site are compressed (540p vertical) to keep the project under Vercel's upload limit.
-  Each one links to the full quality original on Google Drive, so keep that folder public.
-- The folder is close to 100 MB, which is the free plan's command-line upload limit. If you add more
-  videos, deploy through GitHub or host the videos elsewhere.
+- Built-in videos are compressed (540p vertical) to keep the project small. Each links to the full
+  quality original on Drive.
 - After you have your domain, set `og:image` in `index.html` to the full address
   (https://your-domain/media/og.jpg) so link previews show the image.

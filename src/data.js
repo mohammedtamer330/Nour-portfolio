@@ -1,6 +1,7 @@
 export const videos = [
  {
   "n": 6,
+  "client": "Informa Gym",
   "title": "Gym website launch",
   "cat": "brands",
   "note": "Informa Gym",
@@ -11,6 +12,7 @@ export const videos = [
  },
  {
   "n": 4,
+  "client": "Hamza Print",
   "title": "The print shop spot",
   "cat": "brands",
   "note": "Hamza Print, AI footage with captions",
@@ -21,6 +23,7 @@ export const videos = [
  },
  {
   "n": 0,
+  "client": "Mr. Afifi",
   "title": "Mr. Afifi course reel",
   "cat": "courses",
   "note": "Studio talking reel with kinetic type",
@@ -31,6 +34,7 @@ export const videos = [
  },
  {
   "n": 9,
+  "client": "Mahmoud Magdy",
   "title": "Cut-out collage",
   "cat": "motion",
   "note": "Mahmoud Magdy, collage animation",
@@ -41,6 +45,7 @@ export const videos = [
  },
  {
   "n": 2,
+  "client": "El Askander",
   "title": "Why a business needs accountants",
   "cat": "courses",
   "note": "El Askander, finance course",
@@ -51,6 +56,7 @@ export const videos = [
  },
  {
   "n": 13,
+  "client": "Informa Gym",
   "title": "The machines",
   "cat": "brands",
   "note": "Informa Gym, equipment tour",
@@ -71,6 +77,7 @@ export const videos = [
  },
  {
   "n": 8,
+  "client": "El Eman",
   "title": "Customs clearance explainer",
   "cat": "motion",
   "note": "El Eman, 2D animation",
@@ -81,6 +88,7 @@ export const videos = [
  },
  {
   "n": 1,
+  "client": "Mr. Abdelrahman",
   "title": "Arabic grammar",
   "cat": "courses",
   "note": "Mr. Abdelrahman",
@@ -91,6 +99,7 @@ export const videos = [
  },
  {
   "n": 16,
+  "client": "Hamza Print",
   "title": "The offer",
   "cat": "brands",
   "note": "Hamza Print",
@@ -101,6 +110,7 @@ export const videos = [
  },
  {
   "n": 11,
+  "client": "El Askander",
   "title": "The journal entry",
   "cat": "courses",
   "note": "El Askander, accounting",
@@ -111,6 +121,7 @@ export const videos = [
  },
  {
   "n": 22,
+  "client": "Informa Gym",
   "title": "Physiotherapy floor",
   "cat": "brands",
   "note": "Informa Gym",
@@ -121,6 +132,7 @@ export const videos = [
  },
  {
   "n": 3,
+  "client": "El Sahy",
   "title": "Revision night",
   "cat": "courses",
   "note": "El Sahy",
@@ -161,6 +173,7 @@ export const videos = [
  },
  {
   "n": 10,
+  "client": "Informa Gym",
   "title": "Walk through the gym",
   "cat": "brands",
   "note": "Informa Gym promo",
@@ -171,6 +184,7 @@ export const videos = [
  },
  {
   "n": 12,
+  "client": "Mahmoud Magdy",
   "title": "Fayoum vlog",
   "cat": "courses",
   "note": "Mahmoud Magdy on tour",
@@ -241,6 +255,7 @@ export const videos = [
  },
  {
   "n": 5,
+  "client": "Hamza Print",
   "title": "The print shop, clean cut",
   "cat": "brands",
   "note": "Hamza Print, no captions",

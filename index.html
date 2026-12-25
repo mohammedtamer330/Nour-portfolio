@@ -9,6 +9,7 @@
 <meta property="og:description" content="Reels, brand promos and motion graphics edited in Suez, Egypt.">
 <meta property="og:image" content="https://nour-portfolio-three.vercel.app/media/og.jpg">
 <meta name="theme-color" content="#0d2326">
+<link rel="preload" as="image" href="/media/hero/poster.webp" fetchpriority="high">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -25,25 +26,39 @@
 
 <main>
   <section class="hero" id="home" aria-labelledby="name">
-    <h1 id="name" aria-label="Nourelden Naser"><span class="n1" aria-hidden="true">Nourelden</span><span class="n2" aria-hidden="true">Naser</span></h1>
-    <div class="stage" id="stage">
-      <img class="me" src="/media/cut.webp" width="927" height="1569" alt="Nourelden Naser" fetchpriority="high">
-      <ul class="orbit" aria-label="Tools and strengths">
-        <li class="logo"><img src="/media/tools/pr.svg" width="96" height="96" alt="Adobe Premiere Pro"></li>
-        <li class="tag">Motion graphics</li>
-        <li class="logo"><img src="/media/tools/ae.svg" width="96" height="96" alt="Adobe After Effects"></li>
-        <li class="tag">Colour grading</li>
-        <li class="tag">Art direction</li>
-      </ul>
-    </div>
-    <div class="say">
+    <div class="intro">
+      <h1 id="name" aria-label="Nourelden Naser"><span aria-hidden="true">Nourelden</span><span aria-hidden="true">Naser</span></h1>
       <h2>From raw footage to the final export</h2>
       <p>Senior video editor and head of post-production at Sawaqly, Suez.</p>
       <div class="actions">
         <a class="btn solid" href="#showreel">Watch the showreel</a>
         <a class="btn" href="#contact">Hire me</a>
       </div>
-      <button class="orbit-toggle" id="orbit-toggle" type="button">Pause motion</button>
+    </div>
+    <div class="monitor">
+      <video id="cut" muted loop playsinline preload="auto" poster="/media/hero/poster.webp" src="/media/hero/cut.mp4" width="540" height="960" aria-label="A silent 18 second edit: Nourelden, then cuts from seven projects"></video>
+    </div>
+    <div class="deck">
+      <div class="transport">
+        <button class="btn small solid" type="button" id="cut-play">Play</button>
+        <output id="tc" aria-label="Timecode">00:00:00:00</output>
+        <span class="now" id="cut-title">Nourelden Naser</span>
+        <button class="btn small" type="button" id="cut-open" hidden><span>Open<span class="long"> this project</span></span></button>
+      </div>
+      <div class="tracks">
+        <div class="heads" aria-hidden="true">
+          <span class="h-ruler"></span>
+          <span class="h-titles"><img src="/media/tools/ae.svg" width="22" height="22" alt="">Titles</span>
+          <span class="h-video"><img src="/media/tools/pr.svg" width="22" height="22" alt="">Footage</span>
+        </div>
+        <div class="lanes" id="lanes">
+          <div class="ruler" id="ruler" aria-hidden="true"></div>
+          <ol class="v2" id="v2" aria-hidden="true"></ol>
+          <ol class="v1" id="v1" aria-hidden="true"></ol>
+          <i class="playhead" id="playhead" aria-hidden="true"></i>
+          <input type="range" id="scrub" min="0" max="18" step="0.04" value="0" aria-label="Scrub through the opening edit">
+        </div>
+      </div>
     </div>
   </section>
 
@@ -92,8 +107,13 @@
       </div>
     </div>
     <div class="ring" id="ring" aria-hidden="true"></div>
+    <p class="facing" id="facing" aria-hidden="true"><b></b><span></span></p>
     <div class="index">
-      <div class="filters" role="group" aria-label="Filter projects" id="filters"></div>
+      <div class="sorting">
+        <div class="filters" role="group" aria-label="Filter projects" id="filters"></div>
+        <label class="client">Client <select id="client"></select></label>
+      </div>
+      <p class="tally" id="tally" role="status"></p>
       <ul class="grid" id="grid"></ul>
       <button class="btn more" id="more" type="button"></button>
       <noscript><p>Turn on JavaScript to see the projects.</p></noscript>
@@ -111,39 +131,71 @@
       </ol>
     </div>
 
-    <ol>
-      <li><h3>Sawaqly</h3><p>Senior video editor and head of post-production</p><span>Now</span></li>
-      <li><h3>Orderly Marketing Agency</h3><p>Senior video editor</p><span>Jul 2025 to Mar 2026</span></li>
-      <li><h3>Aura Marketing Agency</h3><p>Head of media and video editor</p><span>Jan to Jun 2025</span></li>
-      <li><h3>Humat El Watan Party</h3><p>Video editor, videographer and organiser</p><span>Jan to Oct 2024</span></li>
-      <li><h3>Ismailia</h3><p>Video editor</p><span>Jun 2023 to Jan 2024</span></li>
+    <ol class="jobs">
+      <li><h3>Sawaqly</h3><div><p>Senior video editor and head of post-production</p><ul><li>Supervise the workflow from footage to final delivery</li><li>Coordinate with other departments and help the team grow</li></ul></div><span>Now</span></li>
+      <li><h3>Orderly Marketing Agency</h3><div><p>Senior video editor</p><ul><li>Edited news segments and special features</li><li>Handled client feedback and checked quality before delivery</li></ul></div><span>Jul 2025 to Mar 2026</span></li>
+      <li><h3>Aura Marketing Agency</h3><div><p>Head of media and video editor</p><ul><li>Storyboarded and led the editing team</li><li>Trained new editors and worked with stakeholders</li></ul></div><span>Jan to Jun 2025</span></li>
+      <li><h3>Humat El Watan Party</h3><div><p>Video editor, videographer and organiser</p><ul><li>Coordinated shoots and set up equipment and lighting</li><li>Edited the footage in Premiere Pro on tight deadlines</li></ul></div><span>Jan to Oct 2024</span></li>
+      <li><h3>Video editor, Ismailia</h3><div><p>Where it started</p><ul><li>Took projects from concept to delivery</li><li>Reviewed scripts with directors to plan shots and angles</li></ul></div><span>Jun 2023 to Jan 2024</span></li>
     </ol>
   </section>
 
   <section class="contact" id="contact" aria-labelledby="contact-h">
     <h2 id="contact-h">Got footage? Send it over.</h2>
-    <a class="mail" href="mailto:noureldennnne@gmail.com">noureldennnne@gmail.com</a>
-    <ul>
-      <li><a href="https://wa.me/201205149889" target="_blank" rel="noopener">WhatsApp</a></li>
-      <li><a href="tel:+201205149889">+20 120 514 9889</a></li>
-      <li><a href="https://www.instagram.com/nourelden.mov" target="_blank" rel="noopener">Instagram</a></li>
-      <li><a href="https://www.linkedin.com/in/nourelden-naser-7831302b4/" target="_blank" rel="noopener">LinkedIn</a></li>
-    </ul>
+    <div class="reach">
+      <form class="brief" id="brief">
+        <p class="lead full">Tell me about the job and it arrives ready on WhatsApp or email.</p>
+        <label>What do you need?
+          <select name="kind"><option>Short reel</option><option>Brand promo</option><option>Course videos</option><option>Motion graphics</option><option>Something else</option></select>
+        </label>
+        <label>How many videos?<input name="count" type="number" min="1" max="200" value="1" inputmode="numeric" required></label>
+        <label class="full">When do you need it?<input name="when" type="text" placeholder="For example, before 15 January" autocomplete="off"></label>
+        <label class="full">About the footage<textarea name="notes" rows="3" placeholder="Length, style, where it will be posted"></textarea></label>
+        <div class="actions full">
+          <button class="btn solid" type="submit" value="wa">Send on WhatsApp</button>
+          <button class="btn" type="submit" value="mail">Send by email</button>
+        </div>
+        <p class="full" id="brief-status" role="status"></p>
+      </form>
+      <div class="direct">
+        <a class="mail" href="mailto:noureldennnne@gmail.com">noureldennnne@gmail.com</a>
+        <button class="btn small" type="button" id="copy-mail">Copy email</button>
+        <ul>
+          <li><a href="https://wa.me/201205149889" target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href="tel:+201205149889">+20 120 514 9889</a></li>
+          <li><a href="https://www.instagram.com/nourelden.mov" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.linkedin.com/in/nourelden-naser-7831302b4/" target="_blank" rel="noopener">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
   </section>
 </main>
 <footer><p>Nourelden Naser, Suez, Egypt</p><a href="#home">Back to top</a><p class="credit">Built by Mohammed Tamer</p></footer>
 
+<nav class="rail" id="rail" aria-label="Page timeline">
+  <div class="rail-track" id="rail-track">
+    <a href="#skills">Skills</a><a href="#showreel">Showreel</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+    <i id="rail-head" aria-hidden="true"></i>
+  </div>
+</nav>
+<div class="progress" id="progress" aria-hidden="true"></div>
 <div class="chip" id="chip" aria-hidden="true"><b></b><span>Click to watch</span></div>
-<dialog id="player" aria-labelledby="p-title">
+<dialog id="player" aria-labelledby="p-title" tabindex="-1">
   <div class="p-wrap">
     <div class="p-stage">
       <video id="p-video" controls playsinline></video>
+      <iframe id="p-frame" title="Google Drive player" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
       <p class="p-status" id="p-status" role="status"></p>
     </div>
     <div class="p-info">
       <h2 id="p-title"></h2>
       <p id="p-note"></p>
-      <a id="p-drive" target="_blank" rel="noopener">Open the full quality original</a>
+      <p id="p-src" hidden></p>
+      <div class="p-links">
+        <a id="p-drive" target="_blank" rel="noopener">Open the full quality original</a>
+        <button type="button" id="p-copy">Copy link to this video</button>
+      </div>
+      <p class="keys">Space or K plays, J and L jump 5 seconds, arrow keys change video.</p>
       <div class="p-nav">
         <button class="btn small" id="p-prev" type="button">Previous</button>
         <button class="btn small" id="p-next" type="button">Next</button>

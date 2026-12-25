@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
+import { media } from './media.js';
 
 // A cylinder of vertical reels. The front-most ones play, the rest hold a still.
-export function createRing(host, items, { reduced, onOpen, onHover }) {
+export function createRing(host, items, { reduced, onOpen, onHover, onFront }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // textures pass through untouched
@@ -57,7 +58,7 @@ export function createRing(host, items, { reduced, onOpen, onHover }) {
     });
     const mesh = new THREE.Mesh(geo, material(0));
     const under = new THREE.Mesh(geo, material(1));
-    loader.load(`/media/poster/${item.n}.webp`, (t) => {
+    loader.load(media(`/media/poster/${item.n}.webp`), (t) => {
       mesh.userData.still = t;
       if (!mesh.userData.playing) map.value = t;
     });
@@ -73,7 +74,7 @@ export function createRing(host, items, { reduced, onOpen, onHover }) {
   // three shared video elements follow whatever is facing the camera
   const players = [0, 1, 2].map(() => {
     const v = document.createElement('video');
-    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
     const tex = new THREE.VideoTexture(v);
     return { v, tex, mesh: null };
   });
@@ -88,13 +89,14 @@ export function createRing(host, items, { reduced, onOpen, onHover }) {
     const front = [...meshes]
       .sort((a, b) => Math.cos(b.userData.angle + group.rotation.y) - Math.cos(a.userData.angle + group.rotation.y))
       .slice(0, players.length);
+    onFront?.(front[0].userData.item);
     players.forEach((p) => { if (p.mesh && !front.includes(p.mesh)) release(p); });
     front.forEach((m) => {
       if (players.some((p) => p.mesh === m)) return;
       const p = players.find((q) => !q.mesh);
       if (!p) return;
       p.mesh = m;
-      p.v.src = `/media/loop/${m.userData.item.n}.mp4`;
+      p.v.src = media(`/media/loop/${m.userData.item.n}.mp4`);
       p.v.addEventListener('playing', () => {
         if (p.mesh !== m) return;
         m.userData.playing = true;
