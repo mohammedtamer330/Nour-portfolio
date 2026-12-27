@@ -1,16 +1,19 @@
 // "keep": true leaves a project on the site even when its file is not in the shared Drive folder.
-// The first project in the list also opens the showreel.
+// "star": true is the headline project: it opens the showreel, leads the ring and gets the big card in
+// The work. It needs four extra files in public/media: star.mp4 (wide preview), motion-phone.mp4 (light
+// full copy), loop/<n>-tall.mp4 and poster/<n>-tall.webp (vertical crop). Keep it first in the list.
 export const videos = [
  {
   "n": 25,
-  "title": "Three levels",
+  "title": "Boss Level",
   "cat": "motion",
-  "note": "Course launch as a game, 2D motion",
+  "note": "Course launch told as a video game",
   "w": 1920,
   "h": 1080,
   "dur": 77,
   "drive": "1tx7i-HsmybmOOMAJyaRo51louyK-ur8C",
-  "keep": true
+  "keep": true,
+  "star": true
  },
  {
   "n": 6,

@@ -42,12 +42,14 @@ top_.addEventListener('focusin', () => top_.classList.remove('away'));
 onScroll();
 
 const byN = (n) => videos.find((v) => v.n === n);
+// the headline project is wide, so upright places use its vertical crop
+const tall = (v) => `${v.n}${v.star ? '-tall' : ''}`;
 
 /* ---------- grid ---------- */
 const cats = [['all', 'Everything'], ['courses', 'Courses'], ['brands', 'Brands'], ['motion', 'Motion graphics']];
 const grid = $('#grid'), more = $('#more'), clientPick = $('#client'), tally = $('#tally');
 let all = [...videos], list = all, showAll = false, filter = 'all';
-const FIRST = 8;
+const FIRST = 9;
 const key = (v) => String(v.n ?? v.drive);
 const find = (k) => all.find((v) => key(v) === k);
 const posterOf = (v) => (v.n == null ? `/api/thumb?id=${v.drive}` : media(`/media/poster/${v.n}.webp`));
@@ -60,7 +62,7 @@ function preview(btn, on) {
   if (on) {
     if (!v) {
       v = document.createElement('video');
-      Object.assign(v, { muted: true, loop: true, playsInline: true, src: media(`/media/loop/${item.n}.mp4`) });
+      Object.assign(v, { muted: true, loop: true, playsInline: true, src: media(item.star ? '/media/star.mp4' : `/media/loop/${item.n}.mp4`) });
       v.setAttribute('aria-hidden', 'true');
       v.addEventListener('playing', () => v.classList.add('on'));
       shot.insertBefore(v, shot.querySelector('i'));
@@ -79,6 +81,16 @@ function card(v) {
   // file names come from Drive, so they go in as text, never as markup
   li.querySelector('strong').textContent = v.title;
   li.querySelector('small').textContent = v.note;
+  if (v.star) {
+    li.classList.add('star');
+    const text = document.createElement('span');
+    text.className = 'star-text';
+    const more = Object.assign(document.createElement('span'), { className: 'star-note', textContent: 'A whole course launch told as a video game, from the first level to the final boss. Designed and animated in After Effects.' });
+    const go = Object.assign(document.createElement('span'), { className: 'btn', textContent: 'Watch with sound' });
+    text.append(li.querySelector('strong'), more, go);
+    li.querySelector('small').remove();
+    li.firstChild.append(text);
+  }
   const b = li.firstChild, shot = b.firstChild, img = shot.querySelector('img');
   b.dataset.k = key(v);
   shot.style.setProperty('--bg', `url("${posterOf(v)}")`);
@@ -88,7 +100,9 @@ function card(v) {
   }, { once: true });
   img.addEventListener('error', () => shot.classList.add('ok', 'none'), { once: true });
   img.src = posterOf(v);
-  if (canHover) {
+  if (v.star) {
+    if (!reduced) new IntersectionObserver(([e]) => preview(b, e.isIntersecting), { threshold: 0.3 }).observe(b);
+  } else if (canHover) {
     b.addEventListener('pointerenter', () => preview(b, true));
     b.addEventListener('pointerleave', () => preview(b, false));
     b.addEventListener('focus', () => preview(b, true));
@@ -294,11 +308,11 @@ if (!reduced) {
 } else orbitBtn.hidden = true;
 
 /* ---------- the work opens with a ring of reels, and a timeline that spins it ---------- */
-const ringItems = videos.filter((v) => v.h > v.w);
+const ringItems = videos.filter((v) => v.star || v.h > v.w);
 const N = ringItems.length;
 const chip = $('#chip'), scrub = $('#scrub'), playhead = $('#playhead'), watch = $('#watch');
 const thumbs = $('#thumbs'), host = $('#ring'), toggle = $('#motionToggle');
-thumbs.innerHTML = ringItems.map((v) => `<li style="background-image:url('${media(`/media/poster/${v.n}.webp`)}')"></li>`).join('');
+thumbs.innerHTML = ringItems.map((v) => `<li style="background-image:url('${media(`/media/poster/${tall(v)}.webp`)}')"></li>`).join('');
 scrub.max = N;
 const openCard = (v) => open(v);
 function onHover(item, e) {
@@ -345,7 +359,7 @@ toggle.onclick = () => {
 function flatRing() {
   host.classList.add('ready', 'flat');
   host.removeAttribute('aria-hidden');
-  host.innerHTML = ringItems.map((v, i) => `<button type="button" data-i="${i}" aria-label="${v.title}"><img src="${media(`/media/poster/${v.n}.webp`)}" alt="" draggable="false"></button>`).join('');
+  host.innerHTML = ringItems.map((v, i) => `<button type="button" data-i="${i}" aria-label="${v.title}"><img src="${media(`/media/poster/${tall(v)}.webp`)}" alt="" draggable="false"></button>`).join('');
   const cards = [...host.children];
   let at = 0, downX = null, swiped = false;
   const wrap = (i) => ((i % N) + N) % N;
@@ -452,7 +466,7 @@ const toggleReel = () => {
   reelLive ? stopReel() : playSeg(Math.max(seg, 0));
 };
 reelBtn.onclick = reelBig.onclick = reel.onclick = toggleReel;
-reelSound.onclick = () => open(lead);
+reelSound.onclick = $('#heroStar').onclick = () => open(lead);
 reel.addEventListener('waiting', () => reelFrame.classList.add('wait'));
 ['playing', 'pause'].forEach((n) => reel.addEventListener(n, () => reelFrame.classList.remove('wait')));
 // watch the wrapper, not the frame: the frame is clipped while it opens, and browsers count that as hidden
@@ -493,8 +507,8 @@ function pickSkill(btn) {
   rows.forEach((r) => r.classList.toggle('on', r === btn));
   picked = byN(Number(btn.dataset.n));
   $('#proof-t').textContent = picked.title;
-  proof.poster = posterOf(picked);
-  proof.src = media(`/media/loop/${picked.n}.mp4`);
+  proof.poster = media(`/media/poster/${tall(picked)}.webp`);
+  proof.src = media(`/media/loop/${tall(picked)}.mp4`);
   if (!reduced) {
     proof.play().catch(() => {});
     gsap.fromTo(proof, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.6, ease: 'expo.out' });
@@ -555,6 +569,20 @@ brief.addEventListener('submit', (e) => {
 $('#copy-mail').onclick = async (e) => {
   try { await navigator.clipboard.writeText('noureldennnne@gmail.com'); e.target.textContent = 'Email copied'; }
   catch { e.target.textContent = 'Copy failed, select the address above'; }
+};
+
+/* the maker's contacts open from the credit line */
+const maker = $('#maker'), makerLinks = $('#maker-links');
+maker.onclick = () => {
+  const show = makerLinks.hidden;
+  makerLinks.hidden = !show;
+  maker.setAttribute('aria-expanded', show);
+  if (!show) return;
+  // the page just grew: go to its new end, clear of the timeline bar
+  lenis?.resize();
+  const end = document.documentElement.scrollHeight;
+  if (lenis) lenis.scrollTo(end, { duration: 0.6 }); else scrollTo(0, end);
+  if (!reduced) gsap.fromTo(makerLinks.children, { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(1.8)', stagger: 0.08, clearProps: 'transform' });
 };
 
 /* ---------- motion ---------- */
@@ -620,10 +648,13 @@ async function sync() {
     const { files } = await r.json();
     const { fresh, gone } = mergeListing(videos, files);
     if (!fresh.length && !gone.length) return;
-    all = [...fresh.map(fromDrive), ...all.filter((v) => !gone.includes(v))];
+    const kept = all.filter((v) => !gone.includes(v));
+    // the headline project stays on top, new uploads come right after it
+    all = [...kept.filter((v) => v.star), ...fresh.map(fromDrive), ...kept.filter((v) => !v.star)];
     set = all;
     gone.forEach((v) => grid.querySelector(`li[data-k="${key(v)}"]`)?.remove());
-    grid.prepend(...all.filter((v) => v.fresh).map(card));
+    const added = all.filter((v) => v.fresh).map(card), star = grid.querySelector('.star');
+    if (star) star.after(...added); else grid.prepend(...added);
     controls();
     layout();
   } catch { /* the built-in list stays */ }

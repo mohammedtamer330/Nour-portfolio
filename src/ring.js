@@ -63,7 +63,7 @@ export function createRing(host, items, { reduced, pinned, progress, boxes, onOp
     });
     const mesh = new THREE.Mesh(geo, material(0));
     const under = new THREE.Mesh(geo, material(1));
-    loader.load(media(`/media/poster/${item.n}.webp`), (t) => {
+    loader.load(media(`/media/poster/${item.n}${item.star ? '-tall' : ''}.webp`), (t) => {
       mesh.userData.still = t;
       t.anisotropy = 4;
       if (!mesh.userData.playing) map.value = t;
@@ -98,7 +98,7 @@ export function createRing(host, items, { reduced, pinned, progress, boxes, onOp
       const p = players.find((q) => !q.mesh);
       if (!p) return;
       p.mesh = m;
-      p.v.src = media(`/media/loop/${m.userData.item.n}.mp4`);
+      p.v.src = media(`/media/loop/${m.userData.item.n}${m.userData.item.star ? '-tall' : ''}.mp4`);
       p.v.addEventListener('playing', () => {
         if (p.mesh !== m) return;
         m.userData.playing = true;
