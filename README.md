@@ -16,7 +16,7 @@ Do not double-click `index.html`: it is source code and shows up broken without 
 To look at the site without installing anything, open the separate `nourelden-review.html` file in Chrome, Edge or Safari.
 
 ## New videos from Google Drive
-Upload a video to the public Drive folder and it appears on the site within about five minutes,
+Upload a video to the public Drive folder and it appears on the site within about two minutes,
 first in the list and marked "New". Nothing to redeploy.
 
 - Name the file `Client - Title.mp4` to get a clean card and add it to the client filter.

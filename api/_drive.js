@@ -34,7 +34,7 @@ async function viaEmbed(folder) {
 
 let cache = { at: 0, files: null };
 export async function listVideos() {
-  if (cache.files && Date.now() - cache.at < 5 * 60_000) return cache.files;
+  if (cache.files && Date.now() - cache.at < 60 * 1000) return cache.files;
   const key = process.env.GOOGLE_API_KEY;
   const read = (folder) => (key ? viaApi(folder, key) : viaEmbed(folder));
   const top = await read(FOLDER);
