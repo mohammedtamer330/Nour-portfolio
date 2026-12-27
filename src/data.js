@@ -1,7 +1,7 @@
 // "keep": true leaves a project on the site even when its file is not in the shared Drive folder.
-// "star": true is the headline project: it opens the showreel, leads the ring and gets the big card in
-// The work. It needs four extra files in public/media: star.mp4 (wide preview), motion-phone.mp4 (light
-// full copy), loop/<n>-tall.mp4 and poster/<n>-tall.webp (vertical crop). Keep it first in the list.
+// "star": true is the headline project: it leads the ring and gets the big card in
+// The work. It needs three extra files in public/media: star.mp4 (wide preview), loop/<n>-tall.mp4 and
+// poster/<n>-tall.webp (vertical crop). Keep it first in the list. "files": words in its Drive file name.
 export const videos = [
  {
   "n": 25,
@@ -13,7 +13,8 @@ export const videos = [
   "dur": 77,
   "drive": "1tx7i-HsmybmOOMAJyaRo51louyK-ur8C",
   "keep": true,
-  "star": true
+  "star": true,
+  "files": ["boss", "img_3538"]
  },
  {
   "n": 6,

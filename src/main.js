@@ -413,35 +413,13 @@ if (pinned) {
     .fromTo(orbit, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.25 }, 0.75);
 }
 
-/* ---------- showreel: the motion piece first, then the montage ---------- */
-const reel = $('#reelVideo'), reelBtn = $('#reelToggle'), reelSound = $('#reelSound'), reelBig = $('#reelBig'), reelFrame = $('#reelFrame');
-const lead = videos[0];
-const segs = [
-  // phones get a lighter copy of the same video
-  { label: lead.title, src: innerWidth <= 820 ? '/media/motion-phone.mp4' : `/media/full/${lead.n}.mp4`, item: lead },
-  { label: 'Montage of the work', src: '/media/showreel.mp4' },
-];
-const segBtns = segs.map((g, i) => {
-  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: g.label });
-  b.append(document.createElement('i'));
-  b.onclick = () => { reelStopped = false; playSeg(i); };
-  return b;
-});
-$('#segs').append(...segBtns);
-reel.poster = posterOf(lead);
-let reelStopped = reduced, seg = -1, reelLive = false;
-function mark(i) {
-  segBtns.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.lastChild.style.scale = `${k < i ? 1 : 0} 1`; });
-  reelSound.hidden = !segs[i].item;
-}
-function loadSeg(i) {
-  if (i === seg) return;
-  seg = i;
-  mark(i);
-  reel.src = media(segs[i].src);
-}
-function playSeg(i) {
-  loadSeg(i);
+/* ---------- showreel ---------- */
+const reel = $('#reelVideo'), reelBtn = $('#reelToggle'), reelBig = $('#reelBig'), reelFrame = $('#reelFrame'), reelLine = $('#reelLine');
+let reelStopped = reduced, reelLive = false;
+// phones get a lighter copy of the same montage
+const loadReel = () => { if (!reel.src) reel.src = media(innerWidth <= 820 ? '/media/montage-phone.mp4' : '/media/montage.mp4'); };
+function playReel() {
+  loadReel();
   reelLive = true;
   reelFrame.classList.add('live');
   reelBtn.textContent = 'Pause';
@@ -453,26 +431,19 @@ function stopReel() {
   reel.pause();
   reelBtn.textContent = 'Play';
 }
-mark(0);
 stopReel();
-reel.addEventListener('ended', () => playSeg((seg + 1) % segs.length));
-// if the first video cannot load, go straight to the montage
-reel.addEventListener('error', () => { if (seg === 0 && reelLive) playSeg(1); });
-gsap.ticker.add(() => {
-  if (reelLive && reel.duration) segBtns[seg].lastChild.style.scale = `${reel.currentTime / reel.duration} 1`;
-});
+gsap.ticker.add(() => { if (reelLive && reel.duration) reelLine.style.scale = `${reel.currentTime / reel.duration} 1`; });
 const toggleReel = () => {
   reelStopped = reelLive;
-  reelLive ? stopReel() : playSeg(Math.max(seg, 0));
+  reelLive ? stopReel() : playReel();
 };
 reelBtn.onclick = reelBig.onclick = reel.onclick = toggleReel;
-reelSound.onclick = $('#heroStar').onclick = () => open(lead);
 reel.addEventListener('waiting', () => reelFrame.classList.add('wait'));
 ['playing', 'pause'].forEach((n) => reel.addEventListener(n, () => reelFrame.classList.remove('wait')));
 // watch the wrapper, not the frame: the frame is clipped while it opens, and browsers count that as hidden
 const reelPin = $('.reel-pin');
 new IntersectionObserver(([e]) => {
-  if (e.isIntersecting && !reelStopped && !dlg.open) playSeg(Math.max(seg, 0));
+  if (e.isIntersecting && !reelStopped && !dlg.open) playReel();
   else stopReel();
 }, { threshold: 0.3 }).observe(reelPin);
 // start loading a screen early so it is ready on arrival
@@ -480,7 +451,7 @@ const early = new IntersectionObserver(([e]) => {
   if (!e.isIntersecting) return;
   early.disconnect();
   reel.preload = 'auto';
-  if (seg < 0) loadSeg(0);
+  loadReel();
 }, { rootMargin: '120% 0px' });
 early.observe(reelPin);
 // asking for the showreel means play it: go to the open frame and start, whatever the motion setting
@@ -491,12 +462,12 @@ $('#toReel').addEventListener('click', (e) => {
   const long = run.offsetHeight > innerHeight * 1.5;
   const y = scrollY + (long ? box.bottom - innerHeight : $('#showreel').getBoundingClientRect().top);
   reelStopped = false;
-  playSeg(0);
+  playReel();
   if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else scrollTo(0, y);
 });
 dlg.addEventListener('close', () => {
   const b = $('#reelFrame').getBoundingClientRect();
-  if (!reelStopped && b.top < innerHeight * 0.65 && b.bottom > innerHeight * 0.35) playSeg(Math.max(seg, 0));
+  if (!reelStopped && b.top < innerHeight * 0.65 && b.bottom > innerHeight * 0.35) playReel();
 });
 
 /* ---------- skills: each one is shown by a real project ---------- */

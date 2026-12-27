@@ -21,7 +21,8 @@ export function mergeListing(known, files) {
   if (!Array.isArray(files) || !files.length) return { fresh: [], gone: [] };
   const have = new Set(known.map((v) => v.drive));
   const listed = new Set(files.map((f) => f.id));
-  const fresh = files.filter((f) => !have.has(f.id));
+  const named = known.flatMap((v) => v.files ?? []);
+  const fresh = files.filter((f) => !have.has(f.id) && !named.some((w) => f.name.toLowerCase().includes(w)));
   const still = known.filter((v) => listed.has(v.drive)).length;
   // only trust removals when the listing clearly matches this folder
   const gone = still >= known.length / 2 ? known.filter((v) => !v.keep && !listed.has(v.drive)) : [];

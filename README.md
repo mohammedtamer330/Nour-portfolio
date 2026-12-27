@@ -35,8 +35,8 @@ first in the list and marked "New". Nothing to redeploy.
 - What orbits him: the `.sat` items in `index.html`
 - The ring in The work: the vertical videos in `src/data.js`
 - CV: replace `public/media/Nourelden-Naser-CV.pdf` and its picture `public/media/cv.webp`
-- Motion video that opens the showreel: the first project in `src/data.js`
-- Montage in the showreel: replace `public/media/showreel.mp4` with your own export (16:9, keep the name)
+- The headline project (Boss Level): the first entry in `src/data.js`
+- Montage in the showreel: replace `public/media/montage.mp4` and the lighter `montage-phone.mp4` with your own export (16:9, keep the names)
 
 ## Good to know
 - Built-in videos are compressed (540p vertical) to keep the project small. Each links to the full
