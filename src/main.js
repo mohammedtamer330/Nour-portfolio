@@ -400,10 +400,11 @@ if (pinned) {
 }
 
 /* ---------- showreel: the motion piece first, then the montage ---------- */
-const reel = $('#reelVideo'), reelBtn = $('#reelToggle'), reelSound = $('#reelSound');
+const reel = $('#reelVideo'), reelBtn = $('#reelToggle'), reelSound = $('#reelSound'), reelBig = $('#reelBig'), reelFrame = $('#reelFrame');
 const lead = videos[0];
 const segs = [
-  { label: lead.title, src: `/media/full/${lead.n}.mp4`, item: lead },
+  // phones get a lighter copy of the same video
+  { label: lead.title, src: innerWidth <= 820 ? '/media/motion-phone.mp4' : `/media/full/${lead.n}.mp4`, item: lead },
   { label: 'Montage of the work', src: '/media/showreel.mp4' },
 ];
 const segBtns = segs.map((g, i) => {
@@ -419,14 +420,22 @@ function mark(i) {
   segBtns.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.lastChild.style.scale = `${k < i ? 1 : 0} 1`; });
   reelSound.hidden = !segs[i].item;
 }
+function loadSeg(i) {
+  if (i === seg) return;
+  seg = i;
+  mark(i);
+  reel.src = media(segs[i].src);
+}
 function playSeg(i) {
-  if (i !== seg) { seg = i; mark(i); reel.src = media(segs[i].src); }
+  loadSeg(i);
   reelLive = true;
+  reelFrame.classList.add('live');
   reelBtn.textContent = 'Pause';
   reel.play().catch((e) => { if (e.name !== 'AbortError') stopReel(); });
 }
 function stopReel() {
   reelLive = false;
+  reelFrame.classList.remove('live');
   reel.pause();
   reelBtn.textContent = 'Play';
 }
@@ -438,15 +447,39 @@ reel.addEventListener('error', () => { if (seg === 0 && reelLive) playSeg(1); })
 gsap.ticker.add(() => {
   if (reelLive && reel.duration) segBtns[seg].lastChild.style.scale = `${reel.currentTime / reel.duration} 1`;
 });
-reelBtn.onclick = () => {
+const toggleReel = () => {
   reelStopped = reelLive;
   reelLive ? stopReel() : playSeg(Math.max(seg, 0));
 };
+reelBtn.onclick = reelBig.onclick = reel.onclick = toggleReel;
 reelSound.onclick = () => open(lead);
+reel.addEventListener('waiting', () => reelFrame.classList.add('wait'));
+['playing', 'pause'].forEach((n) => reel.addEventListener(n, () => reelFrame.classList.remove('wait')));
+// watch the wrapper, not the frame: the frame is clipped while it opens, and browsers count that as hidden
+const reelPin = $('.reel-pin');
 new IntersectionObserver(([e]) => {
   if (e.isIntersecting && !reelStopped && !dlg.open) playSeg(Math.max(seg, 0));
   else stopReel();
-}, { threshold: 0.35 }).observe($('#reelFrame'));
+}, { threshold: 0.3 }).observe(reelPin);
+// start loading a screen early so it is ready on arrival
+const early = new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) return;
+  early.disconnect();
+  reel.preload = 'auto';
+  if (seg < 0) loadSeg(0);
+}, { rootMargin: '120% 0px' });
+early.observe(reelPin);
+// asking for the showreel means play it: go to the open frame and start, whatever the motion setting
+$('#toReel').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const run = $('.reel-run'), box = run.getBoundingClientRect();
+  const long = run.offsetHeight > innerHeight * 1.5;
+  const y = scrollY + (long ? box.bottom - innerHeight : $('#showreel').getBoundingClientRect().top);
+  reelStopped = false;
+  playSeg(0);
+  if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else scrollTo(0, y);
+});
 dlg.addEventListener('close', () => {
   const b = $('#reelFrame').getBoundingClientRect();
   if (!reelStopped && b.top < innerHeight * 0.65 && b.bottom > innerHeight * 0.35) playSeg(Math.max(seg, 0));
