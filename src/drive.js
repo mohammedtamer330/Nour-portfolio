@@ -24,6 +24,6 @@ export function mergeListing(known, files) {
   const fresh = files.filter((f) => !have.has(f.id));
   const still = known.filter((v) => listed.has(v.drive)).length;
   // only trust removals when the listing clearly matches this folder
-  const gone = still >= known.length / 2 ? known.filter((v) => !listed.has(v.drive)) : [];
+  const gone = still >= known.length / 2 ? known.filter((v) => !v.keep && !listed.has(v.drive)) : [];
   return { fresh, gone };
 }

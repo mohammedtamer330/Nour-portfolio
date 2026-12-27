@@ -20,36 +20,40 @@
     <a href="#skills">Skills</a>
     <a href="#work">Work</a>
     <a href="#experience">Experience</a>
+    <a href="#cv">CV</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
 
 <main>
   <section class="hero" id="home" aria-labelledby="name">
-    <h1 id="name" aria-label="Nourelden Naser"><span aria-hidden="true">Nourelden</span> <span aria-hidden="true">Naser</span></h1>
-    <div class="ring" id="ring" aria-hidden="true"></div>
-    <div class="scrubber">
-      <p class="facing"><b id="facing-t">Nourelden Naser</b> <span id="facing-n">Video editor in Suez</span></p>
-      <div class="transport">
-        <button class="btn arrow" id="spinPrev" type="button" aria-label="Previous reel">&#8249;</button>
-        <button class="btn" id="motionToggle" type="button">Pause</button>
-        <button class="btn arrow" id="spinNext" type="button" aria-label="Next reel">&#8250;</button>
-      </div>
-      <div class="strip" id="strip">
-        <ol id="thumbs" aria-hidden="true"></ol>
-        <i class="playhead" id="playhead" aria-hidden="true"></i>
-        <input type="range" id="scrub" min="0" max="1" step="0.02" value="0.5" aria-label="Spin the ring of reels">
-      </div>
-      <button class="btn solid" type="button" id="watch">About me</button>
-    </div>
     <div class="say">
-      <h2>From raw footage to the final export</h2>
-      <p>Senior video editor and head of post-production at Sawaqly, Suez.</p>
+      <h2>I'm a video editor in Suez. I take raw footage to the final export.</h2>
       <div class="actions">
         <a class="btn solid" href="#showreel">Watch the showreel</a>
         <a class="btn" href="#contact">Hire me</a>
       </div>
     </div>
+    <div class="planet" id="planet">
+      <svg class="path-back" viewBox="-100 -100 200 200" aria-hidden="true"><path d="M-66 0A66 20 0 0 1 66 0"/></svg>
+      <div class="disc"><img id="portrait" src="/media/me.webp" width="959" height="959" alt="Nourelden Naser, in glasses and a dark T-shirt" fetchpriority="high"></div>
+      <svg class="path-front" viewBox="-100 -100 200 200" aria-hidden="true"><path d="M-66 0A66 20 0 0 0 66 0"/></svg>
+      <div class="sats" aria-hidden="true">
+        <span class="sat"><img src="/media/tools/pr.png" width="127" height="127" alt=""></span>
+        <span class="sat"><svg viewBox="0 0 120 64"><rect width="120" height="64" rx="8" fill="#b93227"/><path d="M10 32v0M16 24v16M22 14v36M28 26v12M34 18v28M40 10v44M46 22v20M52 28v8M58 16v32M64 24v16M70 12v40M76 20v24M82 27v10M88 15v34M94 23v18M100 28v8M106 20v24M112 29v6" stroke="#fff8ec" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <span class="sat"><img src="/media/tools/ae.png" width="114" height="114" alt=""></span>
+        <span class="sat"><svg viewBox="0 0 96 96"><rect width="96" height="96" rx="10" fill="#15363a"/><path d="M12 34h72M12 58h72M36 12v72M60 12v72" stroke="#2b5055" stroke-width="2"/><path d="M16 78C52 78 40 18 80 18" fill="none" stroke="#eda23a" stroke-width="5"/><path d="M16 71l7 7-7 7-7-7zM80 11l7 7-7 7-7-7z" fill="#efe9dc"/></svg></span>
+        <span class="sat"><img src="/media/tools/dr.png" width="134" height="135" alt=""></span>
+        <span class="sat"><svg viewBox="0 0 120 64"><rect width="120" height="64" rx="8" fill="#efe9dc"/><path d="M12 10h10v8H12zM36 10h10v8H36zM60 10h10v8H60zM84 10h10v8H84zM12 46h10v8H12zM36 46h10v8H36zM60 46h10v8H60zM84 46h10v8H84z" fill="#0d2326"/><path d="M10 24h30v16H10z" fill="#eda23a"/><path d="M44 24h42v16H44z" fill="#b93227"/><path d="M90 24h20v16H90z" fill="#15363a"/></svg></span>
+      </div>
+    </div>
+    <ul class="facts">
+      <li><strong>Head of post-production</strong>Sawaqly Marketing Agency</li>
+      <li><strong><span id="count">26</span> projects here</strong>Courses, brands and motion graphics</li>
+      <li><strong>Editing since 2023</strong>Television, campaigns, then agencies</li>
+    </ul>
+    <h1 id="name" aria-label="Nourelden Naser"><span aria-hidden="true">Nourelden</span> <span aria-hidden="true">Naser</span></h1>
+    <button class="btn small orbit-stop" id="orbitToggle" type="button" aria-label="Pause the orbit">Pause</button>
   </section>
 
   <section class="skills" id="skills" aria-labelledby="skills-h">
@@ -58,7 +62,7 @@
       <ul class="big" id="big">
         <li><button type="button" data-n="2" class="on"><strong>Video editing</strong><span>Pacing, story and sound that keep a viewer to the last second.</span></button></li>
         <li><button type="button" data-n="9"><strong>Motion graphics</strong><span>Kinetic Arabic type, collage and 2D animation in After Effects.</span></button></li>
-        <li><button type="button" data-n="11"><strong>Colour grading</strong><span>A consistent look across a whole series, from studio to gym floor.</span></button></li>
+        <li><button type="button" data-n="11"><strong>Color grading</strong><span>Natural skin tones, matched shots and a mood that fits the story, graded in DaVinci Resolve.</span></button></li>
         <li><button type="button" data-n="13"><strong>Art direction</strong><span>Storyboard, framing and on-screen style decided before the edit starts.</span></button></li>
       </ul>
       <figure class="proof">
@@ -66,30 +70,50 @@
         <figcaption><span id="proof-t">Why a business needs accountants</span><button class="btn small solid" type="button" id="proof-open">Watch it</button></figcaption>
       </figure>
     </div>
-
-    <div class="all">
-      <div class="tools"><h3>Daily tools</h3><p><img src="/media/tools/pr.svg" width="64" height="64" alt=""><span>Adobe Premiere Pro</span></p><p><img src="/media/tools/ae.svg" width="64" height="64" alt=""><span>Adobe After Effects</span></p></div>
-      <div><h3>Creative</h3><ul><li>Idea generation</li><li>Storyboard creation</li><li>Content development</li><li>Creative problem-solving</li></ul></div>
-      <div><h3>Production</h3><ul><li>Videography</li><li>Equipment setup</li><li>Lighting</li><li>Footage organisation</li></ul></div>
-      <div><h3>Team and clients</h3><ul><li>Project management</li><li>Team collaboration</li><li>Stakeholder engagement</li><li>Market research</li></ul></div>
-    </div>
   </section>
 
   <section class="reel" id="showreel" aria-labelledby="reel-h">
     <div class="reel-cap">
       <h2 id="reel-h">Showreel</h2>
-      <p>Cuts from the projects below, without sound. Open any project to hear it.</p>
+      <p>My motion work first, then cuts from the projects below.</p>
     </div>
-    <div class="reel-frame">
-      <video id="reelVideo" muted loop playsinline preload="none" poster="/media/showreel.webp" width="1280" height="720" src="/media/showreel.mp4" aria-label="Showreel, a silent montage of the work"></video>
-      <button class="btn small" id="reelToggle" type="button">Pause</button>
+    <div class="reel-run">
+      <div class="reel-pin">
+        <div class="reel-frame" id="reelFrame">
+          <video id="reelVideo" muted playsinline preload="none" width="1920" height="1080" aria-label="Showreel without sound: the motion piece, then a montage of the work"></video>
+          <div class="reel-bar">
+            <div class="segs" id="segs"></div>
+            <button class="btn small" id="reelSound" type="button">Watch with sound</button>
+            <button class="btn small" id="reelToggle" type="button">Pause</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="work" id="work" aria-labelledby="work-h">
-    <div class="work-head">
-      <h2 id="work-h">The work</h2>
-      <p>Open any project to watch it with sound.</p>
+    <div class="lap" id="lap">
+      <div class="stage" id="stage">
+        <div class="work-head">
+          <h2 id="work-h">The work</h2>
+          <p>Open any project to watch it with sound.</p>
+        </div>
+        <div class="ring" id="ring" aria-hidden="true"></div>
+        <div class="scrubber" id="orbit">
+          <p class="facing"><b id="facing-t"></b> <span id="facing-n"></span></p>
+          <div class="transport">
+            <button class="btn arrow" id="spinPrev" type="button" aria-label="Previous reel">&#8249;</button>
+            <button class="btn" id="motionToggle" type="button">Pause</button>
+            <button class="btn arrow" id="spinNext" type="button" aria-label="Next reel">&#8250;</button>
+          </div>
+          <div class="strip" id="strip">
+            <ol id="thumbs" aria-hidden="true"></ol>
+            <i class="playhead" id="playhead" aria-hidden="true"></i>
+            <input type="range" id="scrub" min="0" max="1" step="0.02" value="0.5" aria-label="Spin the ring of reels">
+          </div>
+          <button class="btn solid" type="button" id="watch">Watch this</button>
+        </div>
+      </div>
     </div>
     <div class="index">
       <div class="sorting">
@@ -103,9 +127,23 @@
     </div>
   </section>
 
+  <section class="kit" id="tools" aria-labelledby="tools-h">
+    <h2 id="tools-h">Daily tools</h2>
+    <ul class="apps">
+      <li><img src="/media/tools/pr.png" width="127" height="127" alt=""><h3>Premiere Pro</h3><p>Where every cut starts and ends.</p></li>
+      <li><img src="/media/tools/ae.png" width="114" height="114" alt=""><h3>After Effects</h3><p>Kinetic type, collage and 2D animation.</p></li>
+      <li><img src="/media/tools/dr.png" width="134" height="135" alt=""><h3>DaVinci Resolve</h3><p>Color, from correction to the final look.</p></li>
+    </ul>
+    <div class="all">
+      <div><h3>Creative</h3><ul><li>Idea generation</li><li>Storyboard creation</li><li>Content development</li><li>Creative problem-solving</li></ul></div>
+      <div><h3>Production</h3><ul><li>Videography</li><li>Equipment setup</li><li>Lighting</li><li>Footage organization</li></ul></div>
+      <div><h3>Team and clients</h3><ul><li>Project management</li><li>Team collaboration</li><li>Stakeholder engagement</li><li>Market research</li></ul></div>
+    </div>
+  </section>
+
   <section class="path" id="experience" aria-labelledby="path-h">
     <h2 id="path-h">Where I've worked</h2>
-    <p class="intro">I started by shooting and editing for campaigns and events, then led editing teams at agencies. So I think about the storyboard and the lighting, not only the timeline.</p>
+    <p class="intro">I started in television, moved to shooting and editing campaigns and events, then led editing teams at agencies. So I think about the storyboard and the lighting, not only the timeline.</p>
     <div class="lead-block">
       <h3>I also run the whole post-production floor</h3>
       <p>I assign the projects, review every cut and keep the quality the same from one editor to the next.</p>
@@ -115,12 +153,24 @@
     </div>
 
     <ol class="jobs">
-      <li><h3>Sawaqly</h3><div><p>Senior video editor and head of post-production</p><ul><li>Supervise the workflow from footage to final delivery</li><li>Coordinate with other departments and help the team grow</li></ul></div><span>Now</span></li>
-      <li><h3>Orderly Marketing Agency</h3><div><p>Senior video editor</p><ul><li>Edited news segments and special features</li><li>Handled client feedback and checked quality before delivery</li></ul></div><span>Jul 2025 to Mar 2026</span></li>
-      <li><h3>Aura Marketing Agency</h3><div><p>Head of media and video editor</p><ul><li>Storyboarded and led the editing team</li><li>Trained new editors and worked with stakeholders</li></ul></div><span>Jan to Jun 2025</span></li>
-      <li><h3>Humat El Watan Party</h3><div><p>Video editor, videographer and organiser</p><ul><li>Coordinated shoots and set up equipment and lighting</li><li>Edited the footage in Premiere Pro on tight deadlines</li></ul></div><span>Jan to Oct 2024</span></li>
-      <li><h3>Video editor, Ismailia</h3><div><p>Where it started</p><ul><li>Took projects from concept to delivery</li><li>Reviewed scripts with directors to plan shots and angles</li></ul></div><span>Jun 2023 to Jan 2024</span></li>
+      <li><h3>Sawaqly Marketing Agency</h3><div><p>Senior video editor and head of post-production</p><ul><li>Supervise the workflow from footage to final delivery</li><li>Coordinate with other departments and help the team grow</li></ul></div><span>Oct 2026 to now</span></li>
+      <li><h3>Orderly Marketing Agency</h3><div><p>Senior video editor</p><ul><li>Edited news segments and special features</li><li>Handled client feedback and checked quality before delivery</li></ul></div><span>Jul 2025 to Sep 2026</span></li>
+      <li><h3>Aura Marketing Agency</h3><div><p>Head of media and video editor</p><ul><li>Storyboarded and led the editing team</li><li>Trained new editors and worked with stakeholders</li></ul></div><span>Jan to Aug 2025</span></li>
+      <li><h3>Humat El Watan</h3><div><p>Video editor, videographer and organizer</p><ul><li>Coordinated shoots and set up equipment and lighting</li><li>Edited the footage in Premiere Pro on tight deadlines</li></ul></div><span>Feb to Dec 2024</span></li>
+      <li><h3>Channel 4 <span lang="ar" dir="rtl">القناة الرابعة</span></h3><div><p>Video editor, Ismailia</p><ul><li>Edited news segments and special features</li><li>Reviewed scripts with directors to plan shots and angles</li></ul></div><span>Sep 2023 to Jan 2024</span></li>
     </ol>
+  </section>
+
+  <section class="cv" id="cv" aria-labelledby="cv-h">
+    <div>
+      <h2 id="cv-h">The CV</h2>
+      <p>Every role, skill and tool on one page, ready to forward.</p>
+      <div class="actions">
+        <a class="btn dark" href="/media/Nourelden-Naser-CV.pdf" download>Download the CV</a>
+        <a class="btn" href="/media/Nourelden-Naser-CV.pdf" target="_blank" rel="noopener">Open it here</a>
+      </div>
+    </div>
+    <a class="sheet" id="sheet" href="/media/Nourelden-Naser-CV.pdf" target="_blank" rel="noopener" aria-label="Open the CV"><img src="/media/cv.webp" width="1000" height="1414" alt="First page of the CV" loading="lazy"></a>
   </section>
 
   <section class="contact" id="contact" aria-labelledby="contact-h">
@@ -157,7 +207,7 @@
 
 <nav class="rail" id="rail" aria-label="Page timeline">
   <div class="rail-track" id="rail-track">
-    <a href="#skills">Skills</a><a href="#showreel">Showreel</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+    <a href="#skills">Skills</a><a href="#showreel">Showreel</a><a href="#work">Work</a><a href="#tools">Tools</a><a href="#experience">Experience</a><a href="#cv">CV</a><a href="#contact">Contact</a>
     <i id="rail-head" aria-hidden="true"></i>
   </div>
 </nav>

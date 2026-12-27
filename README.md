@@ -31,8 +31,12 @@ first in the list and marked "New". Nothing to redeploy.
 - Text, contact details, experience: `index.html`
 - Project titles, clients, categories, order: `src/data.js` (`n` is the file number in `public/media`)
 - Colours: the first lines of `src/style.css`
-- Opening ring: your photo is `public/media/me.webp` (9:16); the reels are the vertical videos in `src/data.js`
-- Showreel: replace `public/media/showreel.mp4` with your own export (16:9, keep the name)
+- His photo in the opening: `public/media/me.webp` (square, on the amber background)
+- What orbits him: the `.sat` items in `index.html`
+- The ring in The work: the vertical videos in `src/data.js`
+- CV: replace `public/media/Nourelden-Naser-CV.pdf` and its picture `public/media/cv.webp`
+- Motion video that opens the showreel: the first project in `src/data.js`
+- Montage in the showreel: replace `public/media/showreel.mp4` with your own export (16:9, keep the name)
 
 ## Good to know
 - Built-in videos are compressed (540p vertical) to keep the project small. Each links to the full

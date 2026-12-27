@@ -1,4 +1,17 @@
+// "keep": true leaves a project on the site even when its file is not in the shared Drive folder.
+// The first project in the list also opens the showreel.
 export const videos = [
+ {
+  "n": 25,
+  "title": "Three levels",
+  "cat": "motion",
+  "note": "Course launch as a game, 2D motion",
+  "w": 1920,
+  "h": 1080,
+  "dur": 77,
+  "drive": "1tx7i-HsmybmOOMAJyaRo51louyK-ur8C",
+  "keep": true
+ },
  {
   "n": 6,
   "client": "Informa Gym",

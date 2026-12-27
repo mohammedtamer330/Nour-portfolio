@@ -4,12 +4,13 @@ import './style.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { Flip } from 'gsap/Flip';
 import Lenis from 'lenis';
 import { videos } from './data.js';
 import { media } from './media.js';
 import { fromDrive, mergeListing } from './drive.js';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 const $ = (s) => document.querySelector(s);
 const osReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let optedIn = false;
@@ -22,7 +23,7 @@ const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 /* smooth scroll */
 let lenis;
 if (!reduced) {
-  lenis = new Lenis({ anchors: true, lerp: 0.11 });
+  lenis = new Lenis({ anchors: true, lerp: 0.085 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -130,8 +131,17 @@ function controls() {
 }
 function refilter() {
   showAll = false;
+  if (reduced) return layout();
+  // cards that stay glide to their new place, the others leave and arrive
+  const items = [...grid.children];
+  gsap.set(items, { clearProps: 'transform,opacity' });
+  const state = Flip.getState(items);
   layout();
-  if (!reduced) gsap.fromTo([...grid.children].filter((li) => !li.hidden), { opacity: 0, y: 0, scale: 1 }, { opacity: 1, duration: 0.35, stagger: 0.04 });
+  Flip.from(state, {
+    duration: 0.7, ease: 'expo.inOut', scale: true, stagger: 0.02,
+    onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.6, delay: 0.15, stagger: 0.03, ease: 'expo.out' }),
+    onComplete: () => ScrollTrigger.refresh(),
+  });
 }
 $('#filters').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -194,7 +204,7 @@ function open(item, from = all) {
   dlg.focus();
   lenis?.stop();
   ring?.hold(true);
-  $('#reelVideo').pause();
+  stopReel();
   show(set.indexOf(item));
 }
 dlg.addEventListener('close', () => {
@@ -233,32 +243,76 @@ const openFromHash = () => {
   if (item) open(item);
 };
 
-/* ---------- the opening: a ring of reels, and a timeline that spins it ---------- */
-const me = { n: null, poster: '/media/me.webp', title: 'Nourelden Naser', note: 'Video editor in Suez' };
-const ringItems = [me, ...videos.filter((v) => v.h > v.w)];
+/* ---------- the opening: programs and editing pieces orbit him ---------- */
+$('#count').textContent = videos.length;
+const planet = $('#planet'), sats = [...planet.querySelectorAll('.sat')], orbitBtn = $('#orbitToggle');
+const portrait = $('#portrait'), paths = planet.querySelectorAll('.path-back path, .path-front path');
+const orb = { size: reduced ? 1 : 0, turn: 0, boost: 0, tiltX: 0, tiltY: 0, goX: 0, goY: 0 };
+let D = 0, orbiting = !reduced, orbitSeen = true;
+function placeSats() {
+  const tilt = -0.17 + orb.tiltX * 0.12, rx = D * 0.66 * orb.size, ry = D * (0.2 + orb.tiltY * 0.08) * orb.size;
+  const c = Math.cos(tilt), s = Math.sin(tilt);
+  // the drawn line follows the same ellipse, half of it behind him and half in front
+  const flat = 20 + orb.tiltY * 8;
+  paths.forEach((p, i) => {
+    p.setAttribute('d', `M-66 0A66 ${flat} 0 0 ${i ? 0 : 1} 66 0`);
+    p.setAttribute('transform', `rotate(${(tilt * 180 / Math.PI).toFixed(2)}) scale(${orb.size.toFixed(3)})`);
+  });
+  sats.forEach((el, i) => {
+    const a = orb.turn + (i / sats.length) * Math.PI * 2, near = Math.sin(a);
+    const x = Math.cos(a) * rx, y = near * ry;
+    // they swap from behind him to in front of him only out at the sides, where nothing overlaps
+    el.style.zIndex = near > 0 ? 3 : 0;
+    el.style.opacity = 0.55 + 0.45 * Math.min(1, Math.max(0, near * 2.5 + 0.8));
+    el.style.transform = `translate(-50%,-50%) translate(${(x * c - y * s).toFixed(1)}px,${(x * s + y * c).toFixed(1)}px) rotate(${(-Math.cos(a) * 7).toFixed(2)}deg) scale(${((0.86 + near * 0.16) * orb.size).toFixed(3)})`;
+  });
+}
+new ResizeObserver(() => { D = planet.offsetWidth; placeSats(); }).observe(planet);
+new IntersectionObserver(([e]) => { orbitSeen = e.isIntersecting; }).observe(planet);
+if (!reduced) {
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    orb.goX = e.clientX / innerWidth - 0.5;
+    orb.goY = e.clientY / innerHeight - 0.5;
+  }, { passive: true });
+  let y0 = scrollY;
+  gsap.ticker.add((t, ms) => {
+    const dy = scrollY - y0, dt = Math.min(ms, 50) / 1000;
+    y0 = scrollY;
+    if (!orbitSeen) return;
+    orb.tiltX += (orb.goX - orb.tiltX) * 0.05;
+    orb.tiltY += (orb.goY - orb.tiltY) * 0.05;
+    if (orbiting) { orb.boost += (dy * 0.012 - orb.boost) * 0.1; orb.turn += dt * 0.32 + orb.boost * 0.06; }
+    placeSats();
+    portrait.style.translate = `${(-orb.tiltX * 2.4).toFixed(2)}% ${(-orb.tiltY * 1.6).toFixed(2)}%`;
+  });
+  orbitBtn.onclick = () => {
+    orbiting = !orbiting;
+    orbitBtn.textContent = orbiting ? 'Pause' : 'Play';
+    orbitBtn.setAttribute('aria-label', orbiting ? 'Pause the orbit' : 'Play the orbit');
+  };
+} else orbitBtn.hidden = true;
+
+/* ---------- the work opens with a ring of reels, and a timeline that spins it ---------- */
+const ringItems = videos.filter((v) => v.h > v.w);
 const N = ringItems.length;
 const chip = $('#chip'), scrub = $('#scrub'), playhead = $('#playhead'), watch = $('#watch');
 const thumbs = $('#thumbs'), host = $('#ring'), toggle = $('#motionToggle');
-thumbs.innerHTML = ringItems.map((v) => `<li style="background-image:url('${media(v.poster ?? `/media/poster/${v.n}.webp`)}')"></li>`).join('');
+thumbs.innerHTML = ringItems.map((v) => `<li style="background-image:url('${media(`/media/poster/${v.n}.webp`)}')"></li>`).join('');
 scrub.max = N;
-const openCard = (v) => {
-  if (v.n != null) return open(v);
-  if (lenis) lenis.scrollTo('#skills'); else $('#skills').scrollIntoView();
-};
+const openCard = (v) => open(v);
 function onHover(item, e) {
   chip.classList.toggle('on', !!item);
   if (!item) return;
   chip.querySelector('b').textContent = item.title;
-  chip.querySelector('span').textContent = item.n == null ? 'Click to read more' : 'Click to watch';
   const x = Math.min(e.clientX + 18, innerWidth - chip.offsetWidth - 20);
   gsap.to(chip, { x, y: e.clientY + 18, duration: 0.25, ease: 'power3.out', overwrite: true });
 }
-let front = me, scrubbing = false, lastPos = -1;
+let front = ringItems[0], scrubbing = false, lastPos = -1;
 function onFront(item) {
   front = item;
   $('#facing-t').textContent = item.title;
   $('#facing-n').textContent = item.note;
-  watch.textContent = item.n == null ? 'About me' : 'Watch this';
   [...thumbs.children].forEach((li, i) => li.classList.toggle('on', ringItems[i] === item));
   scrub.setAttribute('aria-valuetext', `${item.title}, ${item.note}`);
 }
@@ -269,7 +323,7 @@ function onTurn(pos) {
   playhead.style.left = `${(at / N) * 100}%`;
   if (!scrubbing) scrub.value = at;
 }
-onFront(me);
+onFront(front);
 onTurn(0);
 if (!canHover) chip.hidden = true;
 $('#spinPrev').onclick = () => ring?.nudge(1);
@@ -291,7 +345,7 @@ toggle.onclick = () => {
 function flatRing() {
   host.classList.add('ready', 'flat');
   host.removeAttribute('aria-hidden');
-  host.innerHTML = ringItems.map((v, i) => `<button type="button" data-i="${i}" aria-label="${v.title}"><img src="${media(v.poster ?? `/media/poster/${v.n}.webp`)}" alt="" draggable="false"></button>`).join('');
+  host.innerHTML = ringItems.map((v, i) => `<button type="button" data-i="${i}" aria-label="${v.title}"><img src="${media(`/media/poster/${v.n}.webp`)}" alt="" draggable="false"></button>`).join('');
   const cards = [...host.children];
   let at = 0, downX = null, swiped = false;
   const wrap = (i) => ((i % N) + N) % N;
@@ -322,27 +376,81 @@ function flatRing() {
   lastPos = -1;
   go(0);
 }
-// ask first, so a browser without WebGL gets the row without a console full of errors
-if (document.createElement('canvas').getContext('webgl2')) {
+const gl = !!document.createElement('canvas').getContext('webgl2');
+// the reels fly in and close the ring as you scroll; without motion or 3D it is simply there
+const pinned = gl && !reduced;
+document.documentElement.classList.toggle('pinned', pinned);
+const lap = $('#lap'), stage = $('#stage'), orbit = $('#orbit');
+const lapRun = () => lap.offsetHeight - stage.offsetHeight;
+const progress = () => Math.min(1, Math.max(0, (scrollY + innerHeight * 0.25 - (lap.getBoundingClientRect().top + scrollY)) / (lapRun() * 0.72 + innerHeight * 0.25)));
+function boxes() {
+  const w = host.clientWidth, h = host.clientHeight;
+  const topY = pinned ? 56 : 0, room = (pinned ? h - orbit.offsetHeight - 80 : h) - topY;
+  return { x: w / 2, y: topY + room * 0.48, h: Math.min(room * 0.88, w * 0.62 * 16 / 9) };
+}
+if (gl) {
   import('./ring.js').then(({ createRing }) => {
-    ring = createRing(host, ringItems, { reduced, onOpen: openCard, onHover, onFront, onTurn });
-  }).catch(flatRing);
+    ring = createRing(host, ringItems, { reduced, pinned, progress, boxes, onOpen: openCard, onHover, onFront, onTurn });
+  }).catch(() => { document.documentElement.classList.remove('pinned'); flatRing(); ScrollTrigger.refresh(); });
 } else flatRing();
+if (pinned) {
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: lap, start: 'top 25%', end: () => `+=${lapRun() * 0.72 + innerHeight * 0.25}`, scrub: 0.5, invalidateOnRefresh: true } })
+    .fromTo('.work-head', { scale: 1 }, { scale: 0.6, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, 0.28)
+    .fromTo(orbit, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.25 }, 0.75);
+}
 
-/* ---------- showreel ---------- */
-const reel = $('#reelVideo'), reelBtn = $('#reelToggle');
-let reelStopped = reduced;
-reel.addEventListener('play', () => { reelBtn.textContent = 'Pause'; });
-reel.addEventListener('pause', () => { reelBtn.textContent = 'Play'; });
-reelBtn.textContent = 'Play';
+/* ---------- showreel: the motion piece first, then the montage ---------- */
+const reel = $('#reelVideo'), reelBtn = $('#reelToggle'), reelSound = $('#reelSound');
+const lead = videos[0];
+const segs = [
+  { label: lead.title, src: `/media/full/${lead.n}.mp4`, item: lead },
+  { label: 'Montage of the work', src: '/media/showreel.mp4' },
+];
+const segBtns = segs.map((g, i) => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: g.label });
+  b.append(document.createElement('i'));
+  b.onclick = () => { reelStopped = false; playSeg(i); };
+  return b;
+});
+$('#segs').append(...segBtns);
+reel.poster = posterOf(lead);
+let reelStopped = reduced, seg = -1, reelLive = false;
+function mark(i) {
+  segBtns.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.lastChild.style.scale = `${k < i ? 1 : 0} 1`; });
+  reelSound.hidden = !segs[i].item;
+}
+function playSeg(i) {
+  if (i !== seg) { seg = i; mark(i); reel.src = media(segs[i].src); }
+  reelLive = true;
+  reelBtn.textContent = 'Pause';
+  reel.play().catch((e) => { if (e.name !== 'AbortError') stopReel(); });
+}
+function stopReel() {
+  reelLive = false;
+  reel.pause();
+  reelBtn.textContent = 'Play';
+}
+mark(0);
+stopReel();
+reel.addEventListener('ended', () => playSeg((seg + 1) % segs.length));
+// if the first video cannot load, go straight to the montage
+reel.addEventListener('error', () => { if (seg === 0 && reelLive) playSeg(1); });
+gsap.ticker.add(() => {
+  if (reelLive && reel.duration) segBtns[seg].lastChild.style.scale = `${reel.currentTime / reel.duration} 1`;
+});
 reelBtn.onclick = () => {
-  reelStopped = !reel.paused;
-  reel.paused ? reel.play() : reel.pause();
+  reelStopped = reelLive;
+  reelLive ? stopReel() : playSeg(Math.max(seg, 0));
 };
+reelSound.onclick = () => open(lead);
 new IntersectionObserver(([e]) => {
-  if (e.isIntersecting && !reelStopped) reel.play().catch(() => {});
-  else reel.pause();
-}, { threshold: 0.35 }).observe(reel);
+  if (e.isIntersecting && !reelStopped && !dlg.open) playSeg(Math.max(seg, 0));
+  else stopReel();
+}, { threshold: 0.35 }).observe($('#reelFrame'));
+dlg.addEventListener('close', () => {
+  const b = $('#reelFrame').getBoundingClientRect();
+  if (!reelStopped && b.top < innerHeight * 0.65 && b.bottom > innerHeight * 0.35) playSeg(Math.max(seg, 0));
+});
 
 /* ---------- skills: each one is shown by a real project ---------- */
 const proof = $('#proof'), rows = [...document.querySelectorAll('#big button')];
@@ -419,12 +527,20 @@ $('#copy-mail').onclick = async (e) => {
 /* ---------- motion ---------- */
 if (!reduced) {
   document.fonts.ready.then(() => {
-    // the opening assembles the way an edit does: clips drop into the tracks, then the name lands
+    // the disc opens, he rises into it, the pieces swing out to their orbit, then the name lands
     const name = SplitText.create('#name > span', { type: 'chars', mask: 'chars', aria: 'none' });
     gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .from(name.chars, { yPercent: 105, duration: 1, stagger: 0.035 }, 0.1)
-      .from('#thumbs li', { y: 40, opacity: 0, duration: 0.5, stagger: 0.03, clearProps: 'transform,opacity' }, 0.5)
-      .from('.say > *', { y: 20, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.6);
+      .from('.disc', { scale: 0, duration: 1.3 }, 0)
+      .from(portrait, { yPercent: 60, duration: 1.5 }, 0.15)
+      .to(orb, { size: 1, duration: 1.8 }, 0.55)
+      .from(orb, { turn: -3.4, duration: 2.2, ease: 'power3.out' }, 0.55)
+      .from(name.chars, { yPercent: 105, duration: 1.1, stagger: 0.045 }, 0.5)
+      .from('.say > *, .facts li', { y: 24, opacity: 0, duration: 0.8, stagger: 0.09 }, 1);
+    // leaving: he sinks slower than the page while the name slides apart
+    const leave = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.5 };
+    gsap.to('.planet', { yPercent: 16, ease: 'none', scrollTrigger: leave });
+    gsap.to('#name > span:first-child', { xPercent: -22, ease: 'none', scrollTrigger: leave });
+    gsap.to('#name > span:last-child', { xPercent: 38, ease: 'none', scrollTrigger: leave });
 
     const c = SplitText.create('#contact-h', { type: 'words,lines', mask: 'lines' });
     gsap.from(c.words, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: '#contact', start: 'top 70%' } });
@@ -441,7 +557,19 @@ if (!reduced) {
   };
   arrive('.item', { y: 90, scale: 0.9 });
   arrive('.all > div', { y: 50 });
+  arrive('.apps li', { y: 80 });
   arrive('.jobs > li', { x: -60 });
+  // the timeline of jobs fills as you read down it
+  gsap.fromTo('.jobs', { '--done': 0 }, { '--done': 1, ease: 'none', scrollTrigger: { trigger: '.jobs', start: 'top 65%', end: 'bottom 65%', scrub: 0.6 } });
+  gsap.fromTo('#sheet', { rotation: 9, yPercent: 26 }, { rotation: -3, yPercent: 0, ease: 'none', scrollTrigger: { trigger: '#cv', start: 'top bottom', end: 'center center', scrub: 0.8 } });
+  // the showreel opens from a window to the whole screen
+  gsap.matchMedia().add('(min-width:821px) and (min-aspect-ratio:1/1)', () => {
+    gsap.timeline({ scrollTrigger: { trigger: '.reel-run', start: 'top 60%', end: 'bottom bottom', scrub: 0.6 } })
+      .fromTo('#reelFrame', { clipPath: 'inset(12% 24% 12% 24% round 18px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power1.inOut', duration: 0.75 })
+      .fromTo('#reelVideo', { scale: 1.18 }, { scale: 1, ease: 'power1.inOut', duration: 0.75 }, 0)
+      .from('.reel-bar', { autoAlpha: 0, duration: 0.12 }, 0.55)
+      .to({}, { duration: 0.25 });
+  });
   gsap.from('#big li', { x: -60, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '#big', start: 'top 75%' } });
 } else {
   /* visitors whose system turns motion off can still choose to see it */
